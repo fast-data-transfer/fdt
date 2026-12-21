@@ -7,6 +7,7 @@ import lia.util.net.common.Utils;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Arrays;
@@ -159,31 +160,20 @@ public class PartitionMap {
      * @since Sep 18, 2006
      */
     public static int getPartitionFromCache(File file) {
-        String dirPath = "";
-        final String fileName = file.getAbsolutePath();
-        boolean isDir = false;
-        if (!file.isDirectory()) {
-            int lastIndex = fileName.lastIndexOf(File.separatorChar);
-            if (lastIndex != -1)
-                dirPath = fileName.substring(0, lastIndex);
-            else
-                dirPath = "";
-        } else {
-            isDir = true;
-            dirPath = file.getAbsolutePath();
+        if (osname.startsWith("Linux")) {
+            try {
+                Number device = (Number) java.nio.file.Files.getAttribute(file.toPath(), "unix:dev");
+                return device.intValue();
+            } catch (IOException | UnsupportedOperationException ignored) {
+                // Fall back to the platform command for a nonstandard file provider.
+            }
         }
-
-        final Integer value = hLocations.get((isDir) ? dirPath : fileName);
-        if (value != null)
-            return value.intValue();
-        int val = getPartition(fileName);
-        hLocations.put(dirPath, Integer.valueOf(val));
-
-        if (logger.isLoggable(Level.FINER)) {
-            logger.log(Level.FINER, " [ PartitionMap ] [ getPartitionFromCache ] fileName: " + fileName + " partitionID: " + val);
+        if (java.nio.file.Files.isSymbolicLink(file.toPath())) {
+            return getPartition(file.getAbsolutePath());
         }
-
-        return val;
+        File parent = file.isDirectory() ? file : file.getAbsoluteFile().getParentFile();
+        String key = parent == null ? file.getAbsolutePath() : parent.getAbsolutePath();
+        return hLocations.computeIfAbsent(key, PartitionMap::getPartition);
     }
 
 }

@@ -69,8 +69,9 @@ public class FDT {
         if (config.isCoordinatorMode()) {
             ControlChannel cc = new ControlChannel(config.getHostName(), config.getPort(), UUID.randomUUID(), FDTSessionManager.getInstance());
             String sessionID = cc.sendCoordinatorMessage(new CtrlMsg(CtrlMsg.THIRD_PARTY_COPY, new FDTSessionConfigMsg(config)));
-            if (sessionID.equals("-1")) {
-                logger.log(Level.WARNING, "Message sent to: " + config.getHostName() + ":" + config.getPort() + " but no free transfer ports available");
+            if (sessionID == null || sessionID.equals("-1")) {
+                logger.log(Level.WARNING, "Message sent to: " + config.getHostName() + ":" + config.getPort() + " but the transfer was rejected");
+                System.exit(1);
             } else {
                 logger.log(Level.INFO, "Message sent to: " + config.getHostName() + ":" + config.getPort() + " Remote Job Session ID: " + sessionID);
             }
@@ -90,8 +91,7 @@ public class FDT {
                 try {
                     FDTSessionManager.getInstance().addFDTClientSession(config.getRemoteTransferPort());
                 } catch (FileNotFoundException ex) {
-                    ControlChannel cc = new ControlChannel(config.getHostName(), config.getPort(), UUID.randomUUID(), FDTSessionManager.getInstance());
-                    cc.sendCtrlMessage(new CtrlMsg(CtrlMsg.FILE_NOT_FOUND, ex.getMessage()));
+                    throw new IOException("Source file is missing", ex);
                 }
             } else { // is server
                 if (!DirectByteBufferPool.initInstance(config.getByteBufferSize(), Config.getMaxTakePollIter())) {
@@ -436,7 +436,7 @@ public class FDT {
     }
 
     private static void initManagement() throws Exception {
-        // not there yet
+        AgentManagement.start(config);
     }
 
     // the one and only entry point
@@ -449,6 +449,12 @@ public class FDT {
         checkMainParams(argsMap);
 
         final boolean noLock = checkAdditionalParams(argsMap);
+
+        if (argsMap.containsKey("-backupTool")) {
+            initConfig(argsMap, logLevel);
+            DestinationBackups.command((String) argsMap.get("-backupTool"));
+            return;
+        }
 
         updateOrSkip(logLevel, argsMap, noLock);
 
@@ -471,8 +477,8 @@ public class FDT {
         }
 
         try {
-            new FDT();
             initManagement();
+            new FDT();
         } catch (Throwable t) {
             logger.log(Level.WARNING, "Failed to instantiate FDT", t);
             System.exit(1);
@@ -697,9 +703,15 @@ public class FDT {
             ssc = ServerSocketChannel.open();
             ssc.configureBlocking(false);
             ss = ssc.socket();
-            ss.bind(new InetSocketAddress(config.getPort()));
+            if (config.getTcpReceiveBuffer() > 0) {
+                ss.setReceiveBufferSize(config.getTcpReceiveBuffer());
+            }
+            String address = config.getListenAddress();
+            ss.bind(address == null ? new InetSocketAddress(config.getPort())
+                    : new InetSocketAddress(address, config.getPort()));
             sel = Selector.open();
             ssc.register(sel, SelectionKey.OP_ACCEPT);
+            AgentManagement.ready();
             System.out.println("READY");
             Utils.waitAndWork(executor, ss, sel, config);
         } finally {

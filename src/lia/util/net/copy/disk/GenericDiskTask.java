@@ -3,7 +3,6 @@
  */
 package lia.util.net.copy.disk;
 
-import lia.util.net.common.DirectByteBufferPool;
 import lia.util.net.copy.AccountableEntity;
 
 /**
@@ -13,7 +12,6 @@ import lia.util.net.copy.AccountableEntity;
  */
 public abstract class GenericDiskTask extends AccountableEntity implements Runnable {
 
-    protected static final DirectByteBufferPool bufferPool = DirectByteBufferPool.getInstance();
     protected final int partitionID;
     protected final int taskID;
     protected String myName;

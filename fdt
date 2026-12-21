@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+launcher_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+jar=${FDT_JAR:-"$launcher_dir/target/fdt.jar"}
+java=${JAVA_HOME:+$JAVA_HOME/bin/}java
+
+if [ "${1:-}" = "--numa-node" ]; then
+    node=${2:-}
+    case "$node" in
+        ''|*[!0-9]*) echo 'Usage: fdt --numa-node N [FDT arguments]' >&2; exit 2 ;;
+    esac
+    if [ "$(uname -s)" != "Linux" ]; then
+        echo '--numa-node requires Linux' >&2
+        exit 2
+    fi
+    if ! command -v numactl >/dev/null 2>&1; then
+        echo '--numa-node requires numactl on PATH' >&2
+        exit 2
+    fi
+    # numactl validates the node against the calling process's allowed CPU and memory sets.
+    shift 2
+    exec numactl "--cpunodebind=$node" "--membind=$node" "$java" -jar "$jar" "$@"
+fi
+
+exec "$java" -jar "$jar" "$@"

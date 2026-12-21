@@ -12,8 +12,6 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.net.*;
-import java.nio.channels.ServerSocketChannel;
-import java.nio.channels.SocketChannel;
 import java.util.*;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -34,8 +32,8 @@ public class Config {
     public static final int NETWORK_BUFF_LEN_SIZE;
     // public static final String SINGLE_CMDLINE_ARGS[] = { "-S", "-pull", "-N", "-gsi", "-bio", "-r", "-fbs", "-ll",
     // "-loop", "-enableLisaRestart", "-md5", "-printStats", "-gsissh", "-noupdates", "-silent"};
-    public static final String[] SINGLE_CMDLINE_ARGS = {"-v", "-vv", "-vvv", "-loop", "-r", "-pull", "-printStats",
-            "-N", "-bio", "-gsi", "-gsissh", "-notmp", "-nolock", "-nolocks", "-nettest", "-genb", "-autoport", "-stable"};
+    public static final String[] SINGLE_CMDLINE_ARGS = {"-v", "-vv", "-vvv", "-loop", "-r", "-pull", "-printStats", "-sendfile", "-md5", "-nbio", "-fbs",
+            "-N", "-bio", "-gsi", "-gsissh", "-notmp", "-nolock", "-nolocks", "-nettest", "-genb", "-autoport", "-stable", "-S", "-agent", "-coord", "-noupdates", "-backupDestination"};
     public static final String[] VALUE_CMDLINE_ARGS = {"-bs", "-P", "-ss", "-limit", "-preFilters", "-postFilters",
             "-monID", "-ms", "-c", "-p", "-sshp", "-gsip", "-iof", "-sn", "-rCount", "-wCount", "-pCount", "-d",
             "-writeMode", "-lisa_rep_delay", "-apmon_rep_delay", "-fl", "-reportDelay", "-ka", "-tp", "-shell"};
@@ -48,12 +46,12 @@ public class Config {
     public static final String REGEX_REMAP_DELIMITER = "(\\s)+/(\\s)+";
     // all of this are set by the ant script
     public static final String FDT_MAJOR_VERSION = "0";
-    public static final String FDT_MINOR_VERSION = "27";
+    public static final String FDT_MINOR_VERSION = "30";
     public static final String FDT_MAINTENANCE_VERSION = "0";
     public static final String FDT_FULL_VERSION = FDT_MAJOR_VERSION + "." + FDT_MINOR_VERSION + "."
             + FDT_MAINTENANCE_VERSION;
-    public static final String FDT_RELEASE_DATE = "2024-11-11";
-    public static final String FDT_RELEASE_TIME = "2030";
+    public static final String FDT_RELEASE_DATE = "2026-12-21";
+    public static final String FDT_RELEASE_TIME = "0828";
     // the size of header packet sent over the wire -
     // TODO - this should be dynamic ... or not ( performance resons ?! )
     public static final int HEADER_SIZE = 56;
@@ -67,6 +65,7 @@ public class Config {
     // default is 4
     public static final int DEFAULT_SOCKET_NO = 4;
     public static final int DEFAULT_PORT_NO = 54321;
+    // Legacy constant retained for callers; automatic data listeners now bind port 0.
     public static final int DEFAULT_TRANSFER_PORT_NO = 43210;
     public static final long DEFAULT_KEEP_ALIVE_NANOS = TimeUnit.MINUTES.toNanos(2);
     public static final int DEFAULT_PORT_NO_GSI = 54320;
@@ -202,8 +201,6 @@ public class Config {
     private boolean isNoTmpFlagSet = false;
     private boolean isNoLockFlagSet = false;
     private long consoleReportingTaskDelay = 5;
-    private Map<String, Integer> sessionPortMap = new HashMap<>();
-    private Map<Integer, List<Object>> sessionSocketMap = new HashMap<>();
     private HttpClientImpl httpClient = null;
     private String customShell = null;
 	
@@ -276,7 +273,10 @@ public class Config {
                 throw new InvalidFDTParameterException("Unable to load the FileChannelProviderFactory", t);
             }
         } else {
-            tmpFCPF = new PosixFSFileChannelProviderFactory();
+            tmpFCPF = new PosixFSFileChannelProviderFactory("direct".equals(getDiskIO()));
+        }
+        if (className != null && "direct".equals(getDiskIO())) {
+            throw new IllegalArgumentException("-diskIO direct requires the POSIX file provider");
         }
 
         this.fileChannelProviderFactory = tmpFCPF;
@@ -310,9 +310,7 @@ public class Config {
         configMap.put("-ka", String.valueOf(TimeUnit.NANOSECONDS.toSeconds(this.keepAliveDelayNanos)));
 
         portNo = Utils.getIntValue(configMap, "-p", DEFAULT_PORT_NO);
-        transportPorts = Utils.getTransportPortsValue(configMap, "-tp", DEFAULT_TRANSFER_PORT_NO);
-        if(transportPorts.size() == 1 && transportPorts.element().intValue() == DEFAULT_TRANSFER_PORT_NO)
-        	transportPorts.clear();
+        transportPorts = Utils.getTransportPortsValue(configMap, "-tp", 0);
         tp = Arrays.asList(transportPorts.toArray());
         isCoordinatorMode = (configMap.get("-coord") != null);
         isThirdPartyCopyAgent = (configMap.get("-agent") != null);
@@ -359,9 +357,6 @@ public class Config {
 	    
         if (isNetTest) {
             destDir = "/dev/null";
-            @SuppressWarnings("unchecked")
-            List<String> lastParams = (List<String>) configMap.get("LastParams");
-            lastParams.add("/dev/zero");
         }
 
         if ((hostname != null) && (((destDir == null) || (destDir.length() == 0)) && listFilesFrom == null)) {
@@ -476,7 +471,9 @@ public class Config {
         // try to get the fileList[]
         @SuppressWarnings("unchecked")
         List<String> lastParams = (List<String>) configMap.get("LastParams");
-        if ((lastParams == null) || lastParams.isEmpty()) {
+        if (isNetTest) {
+            fileList = new String[]{"/dev/zero"};
+        } else if ((lastParams == null) || lastParams.isEmpty()) {
             String fList = Utils.getStringValue(configMap, "-fl", null);
             if ((fList != null) && (fList.length() != 0)) {
                 //source files
@@ -527,7 +524,7 @@ public class Config {
             }
         }
         Object files = configMap.get("Files");
-        if ((files != null) && (files instanceof String[]) && (((String[]) files).length > 0)) {
+        if (!isNetTest && (files instanceof String[]) && (((String[]) files).length > 0)) {
             fileList = (String[]) files;
         }
 
@@ -642,11 +639,11 @@ public class Config {
     }
 
     public static int getBulkSockConnect() {
-        return 30;
+        return Integer.getInteger("fdt.bulkConnect", 0);
     }
 
     public static long getBulkSockConnectWait() {
-        return 1500;
+        return Long.getLong("fdt.bulkConnectWaitMillis", 1500L);
     }
 
     public static final String getUsage() {
@@ -681,43 +678,17 @@ public class Config {
         }
     }
 
-    private static void closeSessionRelatedSocks(List<Object> socks) {
-        if (socks != null) {
-            for (Object o : socks) {
-                if (o instanceof ServerSocketChannel) {
-                    try {
-                        ((ServerSocketChannel) o).close();
-                    } catch (IOException e) {
-                        logger.log(Level.WARNING, "Failed to close ServerSocketChannel", e);
-                    }
-                }
-                if (o instanceof ServerSocket) {
-                    try {
-                        ((ServerSocket) o).close();
-                    } catch (IOException e) {
-                        logger.log(Level.WARNING, "Failed to close ServerSocket", e);
-                    }
-                }
-                if (o instanceof SocketChannel) {
-                    try {
-                        ((SocketChannel) o).close();
-                    } catch (IOException e) {
-                        logger.log(Level.WARNING, "Failed to close SocketChannel", e);
-                    }
-                }
-                if (o instanceof Socket) {
-                    try {
-                        ((Socket) o).close();
-                    } catch (IOException e) {
-                        logger.log(Level.WARNING, "Failed to close Socket", e);
-                    }
-                }
-            }
-        }
+    public UUID getSessionLogId() {
+        String id = (String) configMap.get("-sID");
+        return id == null ? null : UUID.fromString(id);
     }
 
     private String[] getLogFiles(String sessionID) {
-    	return new String[] { System.getProperty("java.io.tmpdir") + File.pathSeparatorChar + sessionID + ".log" };
+        return new String[] { new File(getSessionDirectory(), UUID.fromString(sessionID) + ".log").getPath() };
+    }
+
+    public File getSessionDirectory() {
+        return new File(Utils.getStringValue(configMap, "-sessionDirectory", System.getProperty("java.io.tmpdir")));
     }
 
     public String getListFilesFrom() {
@@ -806,6 +777,54 @@ public class Config {
         return sockBufSize;
     }
 
+    public String getDiskIO() {
+        String mode = Utils.getStringValue(configMap, "-diskIO", "buffered");
+        if (!"buffered".equals(mode) && !"direct".equals(mode)) {
+            throw new IllegalArgumentException("-diskIO must be buffered or direct");
+        }
+        return mode;
+    }
+
+    public int getReadDepth() {
+        int depth = Utils.getIntValue(configMap, "-readDepth", 1);
+        if (depth < 1 || depth > 64) {
+            throw new IllegalArgumentException("-readDepth must be between 1 and 64");
+        }
+        return depth;
+    }
+
+    public boolean useSendfile() {
+        return configMap.containsKey("-sendfile");
+    }
+
+    public String getTransportMode() {
+        String mode = Utils.getStringValue(configMap, "-transport", "tcp");
+        if (!"tcp".equals(mode) && !"uring".equals(mode) && !"rdma".equals(mode)) {
+            throw new IllegalArgumentException("-transport must be tcp, uring or rdma");
+        }
+        return mode;
+    }
+
+    public String getDataBindAddress() {
+        return (String) configMap.get("-dataBind");
+    }
+
+    public int getTcpSendBuffer() {
+        return getOptionalSocketBuffer("-tcpSendBuffer");
+    }
+
+    public int getTcpReceiveBuffer() {
+        return getOptionalSocketBuffer("-tcpReceiveBuffer");
+    }
+
+    private int getOptionalSocketBuffer(String name) {
+        int size = Utils.getIntValue(configMap, name, -1);
+        if (configMap.containsKey(name) && size <= 0) {
+            throw new IllegalArgumentException(name + " requires a positive buffer size");
+        }
+        return size;
+    }
+
     public String getLisaHost() {
         return lisaHost;
     }
@@ -831,8 +850,8 @@ public class Config {
     }
 
     public String getHostName() {
-        if (configMap.get("-agent") != null) {
-            return dIP;
+        if (isCoordinatorMode && sIP != null) {
+            return sIP;
         }
         return hostname;
     }
@@ -912,101 +931,6 @@ public class Config {
 
     public void setDestinationPort(int destPort) {
         this.destPort = destPort;
-    }
-
-    public void registerTransferPortForSession(int newTransferPort, String sessionID) {
-        this.sessionPortMap.put(sessionID, newTransferPort);
-    }
-
-    public int getNewRemoteTransferPort() {
-    	int rtp = -1;
-        try {
-            if (autoPort)
-            {
-                return getRandomPort(getDefaultPort());
-            }
-            if (!transportPorts.isEmpty()) {
-                rtp = this.transportPorts.poll(20, TimeUnit.SECONDS);
-                logger.log(Level.FINER,"Reusing remote transfer port " + rtp);
-            } else {
-            	rtp = findAvailablePort();
-            	logger.log(Level.FINER,"Used new remote transfer port " + rtp);
-            }
-            
-        } catch (Exception e) {
-            if (transportPorts.size() == 0) {
-                logger.log(Level.WARNING, "No transfer ports defined or no free transfer ports left...", e);
-            } else {
-                logger.log(Level.WARNING, "Failed to retrieve remote transfer port", e);
-            }
-        } 
-        return rtp;
-    }
-    
-    private int getRandomPort(int defaultPort)
-    {
-        int randomPort = -1;
-        try {
-            Random r = new Random();
-            randomPort = r.nextInt(((defaultPort + portRange) - defaultPort) + 1) + defaultPort;
-            logger.log(Level.INFO, "Auto FDT on port " + randomPort);
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    new FDTMain();
-                }
-            }, "FDT custom port " + randomPort).start();
-        }
-        catch (Exception e)
-        {
-            logger.log(Level.INFO, " FAILED auto FDT on port " + randomPort);
-        }
-        return randomPort;
-    }
-
-    private int findAvailablePort() {
-
-    	/**
-    	 * Returns a free port number on localhost.
-    	 * @since December 2017
-    	 * @author will
-    	 * @return a free port number on localhost
-    	 * @throws IllegalStateException if unable to find a free port
-    	 */
-    		try(ServerSocket socket = new ServerSocket(0)) {
-    			socket.setReuseAddress(true);
-    			return socket.getLocalPort();
-    		} catch(IOException e)
-    		{
-    			logger.log(Level.WARNING, "Unable to find a free Socket", e);
-    		}
-    		
-    		throw new IllegalStateException("Could not find a free TCP/IP port");
-    }
-
-	public void setSessionSocket(ServerSocketChannel ssc, ServerSocket ss, SocketChannel sc, Socket s, int port) {
-        List<Object> socks = new ArrayList<>();
-        socks.add(ssc);
-        socks.add(ss);
-        socks.add(sc);
-        socks.add(s);
-        sessionSocketMap.put(port, socks);
-    }
-
-    public void releaseRemoteTransferPort(String sessionID) {
-        if (sessionPortMap.keySet().contains(sessionID)) {
-            logger.log(Level.FINER, "Trying to release transfer port from session " + sessionID);
-            int sessionPort = sessionPortMap.get(sessionID);
-            if (sessionPort > 0) {
-                try {
-                    transportPorts.put(sessionPort);
-                    sessionPortMap.remove(sessionID);
-                    closeSessionRelatedSocks(sessionSocketMap.get(sessionPort));
-                } catch (InterruptedException e) {
-                    logger.log(Level.WARNING, "Failed to release remote transfer port: " + remoteTransferPort, e);
-                }
-            }
-        }
     }
 
     public int getRemoteTransferPort() {

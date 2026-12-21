@@ -1,0 +1,1715 @@
+{
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+    "warmup": 10,
+    "duration": 60,
+    "trials": 3,
+    "streams": [
+      1,
+      4
+    ],
+    "mode": "bio",
+    "block_bytes": 1048576,
+    "socket_buffers": "defaults",
+    "jvm_cpu_count": "normal detection; no ActiveProcessorCount override",
+    "cpu_affinity": "none",
+    "jars": {
+      "downloads": "213468ced6c8f76c5b38346f16c91eb7bb24cda4094a915098c02b4c01e3fe1e",
+      "new": "f84c314bfff797fa1dceed4eeb707989760814cea27f376d0e39b1450174ea79"
+    },
+    "agent_sha256": "3bef8b50601ee6be17768e5b38dbea54310b35791c87c53a71600386138b47aa"
+  },
+  "summary": [
+    {
+      "streams": 1,
+      "build": "downloads",
+      "trials": 3,
+      "receiver_gbps": {
+        "mean": 129.28945327299232,
+        "min": 125.11608290216836,
+        "max": 133.31281871894794
+      },
+      "sender_cpu_seconds_per_TiB": {
+        "mean": 68.0603977541603,
+        "min": 65.9529436570516,
+        "max": 70.2101753082592
+      },
+      "receiver_cpu_seconds_per_TiB": {
+        "mean": 60.59178786960546,
+        "min": 58.69555017012868,
+        "max": 62.532468537438525
+      },
+      "sender_cores": {
+        "mean": 0.9995993207914994,
+        "min": 0.9987169898573018,
+        "max": 1.0007195878352908
+      },
+      "receiver_cores": {
+        "mean": 0.8900126536136428,
+        "min": 0.8894650724877684,
+        "max": 0.8909882489361618
+      },
+      "combined_cpu_seconds_per_TiB": {
+        "mean": 128.65218562376577,
+        "min": 124.64849382718029,
+        "max": 132.74264384569773
+      }
+    },
+    {
+      "streams": 1,
+      "build": "new",
+      "trials": 3,
+      "receiver_gbps": {
+        "mean": 125.9180121669222,
+        "min": 120.736671543884,
+        "max": 128.79548724846472
+      },
+      "sender_cpu_seconds_per_TiB": {
+        "mean": 69.76871696036385,
+        "min": 68.03987478026387,
+        "max": 72.86867704782458
+      },
+      "receiver_cpu_seconds_per_TiB": {
+        "mean": 62.22295079532883,
+        "min": 60.602597004086334,
+        "max": 64.89539203016828
+      },
+      "sender_cores": {
+        "mean": 0.9976398140645076,
+        "min": 0.9960856828394772,
+        "max": 0.9996692154044232
+      },
+      "receiver_cores": {
+        "mean": 0.8899419906328212,
+        "min": 0.8873645367275058,
+        "max": 0.8916962269727382
+      },
+      "combined_cpu_seconds_per_TiB": {
+        "mean": 131.99166775569267,
+        "min": 128.64247178435022,
+        "max": 137.76406907799287
+      }
+    },
+    {
+      "streams": 4,
+      "build": "downloads",
+      "trials": 3,
+      "receiver_gbps": {
+        "mean": 43.40621757125414,
+        "min": 41.18798664627944,
+        "max": 47.2947776743817
+      },
+      "sender_cpu_seconds_per_TiB": {
+        "mean": 226.61730367872482,
+        "min": 211.91767644325026,
+        "max": 234.56025744352317
+      },
+      "receiver_cpu_seconds_per_TiB": {
+        "mean": 299.84993664632754,
+        "min": 276.2117302195911,
+        "max": 312.2777212758708
+      },
+      "sender_cores": {
+        "mean": 1.115014231431766,
+        "min": 1.092650294769201,
+        "max": 1.1395003831443444
+      },
+      "receiver_cores": {
+        "mean": 1.4744365591601105,
+        "min": 1.4622504083764787,
+        "max": 1.4851334949289434
+      },
+      "combined_cpu_seconds_per_TiB": {
+        "mean": 526.4672403250523,
+        "min": 488.12940666284135,
+        "max": 545.6516984252719
+      }
+    },
+    {
+      "streams": 4,
+      "build": "new",
+      "trials": 3,
+      "receiver_gbps": {
+        "mean": 41.451423252257534,
+        "min": 39.466605306425784,
+        "max": 43.22299786430618
+      },
+      "sender_cpu_seconds_per_TiB": {
+        "mean": 229.74119832616344,
+        "min": 224.41258489629394,
+        "max": 233.88123676734986
+      },
+      "receiver_cpu_seconds_per_TiB": {
+        "mean": 306.873798359018,
+        "min": 294.838957847693,
+        "max": 322.41298241699997
+      },
+      "sender_cores": {
+        "mean": 1.0817741736294197,
+        "min": 1.049573252059161,
+        "max": 1.1015696051894504
+      },
+      "receiver_cores": {
+        "mean": 1.4441319443005938,
+        "min": 1.4369774347808228,
+        "max": 1.4488050107235149
+      },
+      "combined_cpu_seconds_per_TiB": {
+        "mean": 536.6149966851814,
+        "min": 519.2515427439869,
+        "max": 556.2942191843498
+      }
+    }
+  ],
+  "change_percent_new_vs_downloads": [
+    {
+      "streams": 1,
+      "receiver_gbps": -2.6076690872467223,
+      "sender_cpu_seconds_per_TiB": 2.5100047348740606,
+      "receiver_cpu_seconds_per_TiB": 2.692052806287304,
+      "combined_cpu_seconds_per_TiB": 2.595744577315595
+    },
+    {
+      "streams": 4,
+      "receiver_gbps": -4.5034891966518,
+      "sender_cpu_seconds_per_TiB": 1.3784890194737054,
+      "receiver_cpu_seconds_per_TiB": 2.3424589617222713,
+      "combined_cpu_seconds_per_TiB": 1.9275190520617436
+    }
+  ],
+  "trials": [
+    {
+      "name": "p1-r1-downloads",
+      "streams": 1,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.303419828414917,
+        "receiver": 2.104919910430908
+      },
+      "receiver": {
+        "bytes": 1003978840188,
+        "seconds": 60.248000144958496,
+        "gbps": 133.31281871894794,
+        "cpu_seconds": 53.59569548454816,
+        "cores": 0.8895846394169982,
+        "cpu_seconds_per_TiB": 58.69555017012868,
+        "window_start": 1794699722.452,
+        "window_end": 1794699782.7
+      },
+      "sender": {
+        "bytes": 1003928817840,
+        "seconds": 60.25800013542175,
+        "gbps": 133.28405397906403,
+        "cpu_seconds": 60.21951845349753,
+        "cores": 0.9993613846819054,
+        "cpu_seconds_per_TiB": 65.9529436570516,
+        "window_start": 1794699722.656,
+        "window_end": 1794699782.914
+      },
+      "combined_cpu_seconds_per_TiB": 124.64849382718029,
+      "trial_id": "acceptance/p1-r1-downloads"
+    },
+    {
+      "name": "p1-r1-new",
+      "streams": 1,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.2960529327392578,
+        "receiver": 1.0080530643463135
+      },
+      "receiver": {
+        "bytes": 969991013340,
+        "seconds": 60.25,
+        "gbps": 128.79548724846472,
+        "cpu_seconds": 53.463713337832225,
+        "cores": 0.8873645367275058,
+        "cpu_seconds_per_TiB": 60.602597004086334,
+        "window_start": 1794699795.151,
+        "window_end": 1794699855.401
+      },
+      "sender": {
+        "bytes": 969672753152,
+        "seconds": 60.241000175476074,
+        "gbps": 128.77246398000554,
+        "cpu_seconds": 60.00519779472215,
+        "cores": 0.9960856828394772,
+        "cpu_seconds_per_TiB": 68.03987478026387,
+        "window_start": 1794699795.442,
+        "window_end": 1794699855.683
+      },
+      "combined_cpu_seconds_per_TiB": 128.64247178435022,
+      "trial_id": "acceptance/p1-r1-new"
+    },
+    {
+      "name": "p1-r2-downloads",
+      "streams": 1,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3015289306640625,
+        "receiver": 2.1185290813446045
+      },
+      "receiver": {
+        "bytes": 941967709448,
+        "seconds": 60.230000019073486,
+        "gbps": 125.11608290216836,
+        "cpu_seconds": 53.57248133290349,
+        "cores": 0.8894650724877684,
+        "cpu_seconds_per_TiB": 62.532468537438525,
+        "window_start": 1794699941.592,
+        "window_end": 1794700001.822
+      },
+      "sender": {
+        "bytes": 942165441672,
+        "seconds": 60.24000000953674,
+        "gbps": 125.1215725793949,
+        "cpu_seconds": 60.16271147852837,
+        "cores": 0.9987169898573018,
+        "cpu_seconds_per_TiB": 70.2101753082592,
+        "window_start": 1794699941.781,
+        "window_end": 1794700002.021
+      },
+      "combined_cpu_seconds_per_TiB": 132.74264384569773,
+      "trial_id": "acceptance/p1-r2-downloads"
+    },
+    {
+      "name": "p1-r2-new",
+      "streams": 1,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.2940559387207031,
+        "receiver": 0.994055986404419
+      },
+      "receiver": {
+        "bytes": 965574853232,
+        "seconds": 60.24400019645691,
+        "gbps": 128.22187770841788,
+        "cpu_seconds": 53.71934767292552,
+        "cores": 0.8916962269727382,
+        "cpu_seconds_per_TiB": 61.17086335173186,
+        "window_start": 1794699868.008,
+        "window_end": 1794699928.252
+      },
+      "sender": {
+        "bytes": 965822382080,
+        "seconds": 60.25200009346008,
+        "gbps": 128.23771899115204,
+        "cpu_seconds": 60.08115819524774,
+        "cores": 0.9971645439496225,
+        "cpu_seconds_per_TiB": 68.39759905300309,
+        "window_start": 1794699868.32,
+        "window_end": 1794699928.572
+      },
+      "combined_cpu_seconds_per_TiB": 129.56846240473496,
+      "trial_id": "acceptance/p1-r2-new"
+    },
+    {
+      "name": "p4-r1-downloads",
+      "streams": 4,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3036978244781494,
+        "receiver": 2.1171977519989014
+      },
+      "receiver": {
+        "bytes": 356330678276,
+        "seconds": 60.2739999294281,
+        "gbps": 47.2947776743817,
+        "cpu_seconds": 89.51493616853844,
+        "cores": 1.4851334949289434,
+        "cpu_seconds_per_TiB": 276.2117302195911,
+        "window_start": 1794700161.352,
+        "window_end": 1794700221.626
+      },
+      "sender": {
+        "bytes": 356415335952,
+        "seconds": 60.28499984741211,
+        "gbps": 47.29738234773174,
+        "cpu_seconds": 68.69478042398285,
+        "cores": 1.1395003831443444,
+        "cpu_seconds_per_TiB": 211.91767644325026,
+        "window_start": 1794700161.548,
+        "window_end": 1794700221.833
+      },
+      "combined_cpu_seconds_per_TiB": 488.12940666284135,
+      "trial_id": "acceptance/p4-r1-downloads"
+    },
+    {
+      "name": "p4-r1-new",
+      "streams": 4,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.29549694061279297,
+        "receiver": 1.0079970359802246
+      },
+      "receiver": {
+        "bytes": 325506993928,
+        "seconds": 60.246999979019165,
+        "gbps": 43.22299786430618,
+        "cpu_seconds": 87.28615545066246,
+        "cores": 1.4488050107235149,
+        "cpu_seconds_per_TiB": 294.838957847693,
+        "window_start": 1794700234.204,
+        "window_end": 1794700294.451
+      },
+      "sender": {
+        "bytes": 325243109376,
+        "seconds": 60.26200008392334,
+        "gbps": 43.1772073841629,
+        "cpu_seconds": 66.38278764037406,
+        "cores": 1.1015696051894504,
+        "cpu_seconds_per_TiB": 224.41258489629394,
+        "window_start": 1794700234.494,
+        "window_end": 1794700294.756
+      },
+      "combined_cpu_seconds_per_TiB": 519.2515427439869,
+      "trial_id": "acceptance/p4-r1-new"
+    },
+    {
+      "name": "p4-r2-downloads",
+      "streams": 4,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3049068450927734,
+        "receiver": 2.1159069538116455
+      },
+      "receiver": {
+        "bytes": 310248509364,
+        "seconds": 60.25999999046326,
+        "gbps": 41.18798664627944,
+        "cpu_seconds": 88.1152095948215,
+        "cores": 1.4622504083764787,
+        "cpu_seconds_per_TiB": 312.2777212758708,
+        "window_start": 1794700380.659,
+        "window_end": 1794700440.919
+      },
+      "sender": {
+        "bytes": 310201075080,
+        "seconds": 60.257999897003174,
+        "gbps": 41.183056272722695,
+        "cpu_seconds": 65.84092134966299,
+        "cores": 1.092650294769201,
+        "cpu_seconds_per_TiB": 233.37397714940101,
+        "window_start": 1794700380.865,
+        "window_end": 1794700441.123
+      },
+      "combined_cpu_seconds_per_TiB": 545.6516984252719,
+      "trial_id": "acceptance/p4-r2-downloads"
+    },
+    {
+      "name": "p4-r2-new",
+      "streams": 4,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.2968108654022217,
+        "receiver": 0.9963109493255615
+      },
+      "receiver": {
+        "bytes": 313852121516,
+        "seconds": 60.262500047683716,
+        "gbps": 41.66466658604064,
+        "cpu_seconds": 86.59585273199976,
+        "cores": 1.4369774347808228,
+        "cpu_seconds_per_TiB": 303.3694548123611,
+        "window_start": 1794700306.757,
+        "window_end": 1794700367.0195
+      },
+      "sender": {
+        "bytes": 313985597440,
+        "seconds": 60.269999980926514,
+        "gbps": 41.67719894333714,
+        "cpu_seconds": 65.94620830669177,
+        "cores": 1.0941796636396481,
+        "cpu_seconds_per_TiB": 230.9297733148465,
+        "window_start": 1794700307.058,
+        "window_end": 1794700367.328
+      },
+      "combined_cpu_seconds_per_TiB": 534.2992281272076,
+      "trial_id": "acceptance/p4-r2-new"
+    },
+    {
+      "name": "p4-r3-downloads",
+      "streams": 4,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3025641441345215,
+        "receiver": 2.1120641231536865
+      },
+      "receiver": {
+        "bytes": 314349493744,
+        "seconds": 60.25499987602234,
+        "gbps": 41.73588839310128,
+        "cpu_seconds": 88.93190733992733,
+        "cores": 1.4759257741749092,
+        "cpu_seconds_per_TiB": 311.06035844352067,
+        "window_start": 1794700454.322,
+        "window_end": 1794700514.577
+      },
+      "sender": {
+        "bytes": 314305420728,
+        "seconds": 60.249500036239624,
+        "gbps": 41.73384616157115,
+        "cpu_seconds": 67.05118758132316,
+        "cores": 1.1128920163817522,
+        "cpu_seconds_per_TiB": 234.56025744352317,
+        "window_start": 1794700454.51,
+        "window_end": 1794700514.7595
+      },
+      "combined_cpu_seconds_per_TiB": 545.6206158870439,
+      "trial_id": "acceptance/p4-r3-downloads"
+    },
+    {
+      "name": "p4-r3-new",
+      "streams": 4,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.29131388664245605,
+        "receiver": 1.0138139724731445
+      },
+      "receiver": {
+        "bytes": 297292071536,
+        "seconds": 60.26200008392334,
+        "gbps": 39.466605306425784,
+        "cpu_seconds": 87.17581607274938,
+        "cores": 1.4466133873974438,
+        "cpu_seconds_per_TiB": 322.41298241699997,
+        "window_start": 1794700527.001,
+        "window_end": 1794700587.263
+      },
+      "sender": {
+        "bytes": 297384542208,
+        "seconds": 60.269999980926514,
+        "gbps": 39.47364092279575,
+        "cpu_seconds": 63.25777988158661,
+        "cores": 1.049573252059161,
+        "cpu_seconds_per_TiB": 233.88123676734986,
+        "window_start": 1794700527.279,
+        "window_end": 1794700587.549
+      },
+      "combined_cpu_seconds_per_TiB": 556.2942191843498,
+      "trial_id": "acceptance/p4-r3-new"
+    },
+    {
+      "name": "p1-r1-downloads",
+      "streams": 1,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.305398941040039,
+        "receiver": 2.0888988971710205
+      },
+      "receiver": {
+        "bytes": 978578483044,
+        "seconds": 60.48099994659424,
+        "gbps": 129.4394581978607,
+        "cpu_seconds": 53.887860236324094,
+        "cores": 0.8909882489361618,
+        "cpu_seconds_per_TiB": 60.547344901249176,
+        "window_start": 1794700687.229,
+        "window_end": 1794700747.71
+      },
+      "sender": {
+        "bytes": 978054871872,
+        "seconds": 60.460999965667725,
+        "gbps": 129.41299315954157,
+        "cpu_seconds": 60.50450696575254,
+        "cores": 1.0007195878352908,
+        "cpu_seconds_per_TiB": 68.01807429717013,
+        "window_start": 1794700687.446,
+        "window_end": 1794700747.907
+      },
+      "combined_cpu_seconds_per_TiB": 128.5654191984193,
+      "trial_id": "replacement-p1/p1-r1-downloads"
+    },
+    {
+      "name": "p1-r1-new",
+      "streams": 1,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.30219316482543945,
+        "receiver": 1.013193130493164
+      },
+      "receiver": {
+        "bytes": 912293838588,
+        "seconds": 60.44850015640259,
+        "gbps": 120.736671543884,
+        "cpu_seconds": 53.84542082708806,
+        "cores": 0.8907652081982196,
+        "cpu_seconds_per_TiB": 64.89539203016828,
+        "window_start": 1794700760.34,
+        "window_end": 1794700820.7885
+      },
+      "sender": {
+        "bytes": 912051404800,
+        "seconds": 60.46499991416931,
+        "gbps": 120.67164886723444,
+        "cpu_seconds": 60.44499902362615,
+        "cores": 0.9996692154044232,
+        "cpu_seconds_per_TiB": 72.86867704782458,
+        "window_start": 1794700760.647,
+        "window_end": 1794700821.112
+      },
+      "combined_cpu_seconds_per_TiB": 137.76406907799287,
+      "trial_id": "replacement-p1/p1-r1-new"
+    }
+  ],
+  "all_trials": [
+    {
+      "name": "p1-r1-downloads",
+      "streams": 1,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.303419828414917,
+        "receiver": 2.104919910430908
+      },
+      "receiver": {
+        "bytes": 1003978840188,
+        "seconds": 60.248000144958496,
+        "gbps": 133.31281871894794,
+        "cpu_seconds": 53.59569548454816,
+        "cores": 0.8895846394169982,
+        "cpu_seconds_per_TiB": 58.69555017012868,
+        "window_start": 1794699722.452,
+        "window_end": 1794699782.7
+      },
+      "sender": {
+        "bytes": 1003928817840,
+        "seconds": 60.25800013542175,
+        "gbps": 133.28405397906403,
+        "cpu_seconds": 60.21951845349753,
+        "cores": 0.9993613846819054,
+        "cpu_seconds_per_TiB": 65.9529436570516,
+        "window_start": 1794699722.656,
+        "window_end": 1794699782.914
+      },
+      "combined_cpu_seconds_per_TiB": 124.64849382718029,
+      "trial_id": "acceptance/p1-r1-downloads"
+    },
+    {
+      "name": "p1-r1-new",
+      "streams": 1,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.2960529327392578,
+        "receiver": 1.0080530643463135
+      },
+      "receiver": {
+        "bytes": 969991013340,
+        "seconds": 60.25,
+        "gbps": 128.79548724846472,
+        "cpu_seconds": 53.463713337832225,
+        "cores": 0.8873645367275058,
+        "cpu_seconds_per_TiB": 60.602597004086334,
+        "window_start": 1794699795.151,
+        "window_end": 1794699855.401
+      },
+      "sender": {
+        "bytes": 969672753152,
+        "seconds": 60.241000175476074,
+        "gbps": 128.77246398000554,
+        "cpu_seconds": 60.00519779472215,
+        "cores": 0.9960856828394772,
+        "cpu_seconds_per_TiB": 68.03987478026387,
+        "window_start": 1794699795.442,
+        "window_end": 1794699855.683
+      },
+      "combined_cpu_seconds_per_TiB": 128.64247178435022,
+      "trial_id": "acceptance/p1-r1-new"
+    },
+    {
+      "name": "p1-r2-downloads",
+      "streams": 1,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3015289306640625,
+        "receiver": 2.1185290813446045
+      },
+      "receiver": {
+        "bytes": 941967709448,
+        "seconds": 60.230000019073486,
+        "gbps": 125.11608290216836,
+        "cpu_seconds": 53.57248133290349,
+        "cores": 0.8894650724877684,
+        "cpu_seconds_per_TiB": 62.532468537438525,
+        "window_start": 1794699941.592,
+        "window_end": 1794700001.822
+      },
+      "sender": {
+        "bytes": 942165441672,
+        "seconds": 60.24000000953674,
+        "gbps": 125.1215725793949,
+        "cpu_seconds": 60.16271147852837,
+        "cores": 0.9987169898573018,
+        "cpu_seconds_per_TiB": 70.2101753082592,
+        "window_start": 1794699941.781,
+        "window_end": 1794700002.021
+      },
+      "combined_cpu_seconds_per_TiB": 132.74264384569773,
+      "trial_id": "acceptance/p1-r2-downloads"
+    },
+    {
+      "name": "p1-r2-new",
+      "streams": 1,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.2940559387207031,
+        "receiver": 0.994055986404419
+      },
+      "receiver": {
+        "bytes": 965574853232,
+        "seconds": 60.24400019645691,
+        "gbps": 128.22187770841788,
+        "cpu_seconds": 53.71934767292552,
+        "cores": 0.8916962269727382,
+        "cpu_seconds_per_TiB": 61.17086335173186,
+        "window_start": 1794699868.008,
+        "window_end": 1794699928.252
+      },
+      "sender": {
+        "bytes": 965822382080,
+        "seconds": 60.25200009346008,
+        "gbps": 128.23771899115204,
+        "cpu_seconds": 60.08115819524774,
+        "cores": 0.9971645439496225,
+        "cpu_seconds_per_TiB": 68.39759905300309,
+        "window_start": 1794699868.32,
+        "window_end": 1794699928.572
+      },
+      "combined_cpu_seconds_per_TiB": 129.56846240473496,
+      "trial_id": "acceptance/p1-r2-new"
+    },
+    {
+      "name": "p1-r3-downloads",
+      "streams": 1,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3038811683654785,
+        "receiver": 2.1163811683654785
+      },
+      "receiver": {
+        "bytes": 468171135880,
+        "seconds": 60.23799991607666,
+        "gbps": 62.176185999834544,
+        "cpu_seconds": 38.02488070583695,
+        "cores": 0.6312440778049249,
+        "cpu_seconds_per_TiB": 89.30238384362782,
+        "window_start": 1794700015.2,
+        "window_end": 1794700075.438
+      },
+      "sender": {
+        "bytes": 470788579560,
+        "seconds": 60.23950004577637,
+        "gbps": 62.522242608553505,
+        "cpu_seconds": 40.085227446447846,
+        "cores": 0.6654309450773468,
+        "cpu_seconds_per_TiB": 93.6177630319896,
+        "window_start": 1794700015.3895,
+        "window_end": 1794700075.629
+      },
+      "combined_cpu_seconds_per_TiB": 182.92014687561743,
+      "trial_id": "acceptance/p1-r3-downloads"
+    },
+    {
+      "name": "p1-r3-new",
+      "streams": 1,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.29103875160217285,
+        "receiver": 1.1130387783050537
+      },
+      "receiver": {
+        "bytes": 694754148144,
+        "seconds": 60.25,
+        "gbps": 92.24951344650623,
+        "cpu_seconds": 47.717500183972795,
+        "cores": 0.7919917042983037,
+        "cpu_seconds_per_TiB": 75.51728397857225,
+        "window_start": 1794700087.892,
+        "window_end": 1794700148.142
+      },
+      "sender": {
+        "bytes": 694727737344,
+        "seconds": 60.24399995803833,
+        "gbps": 92.25519392177117,
+        "cpu_seconds": 52.77961910510972,
+        "cores": 0.8760975224399481,
+        "cpu_seconds_per_TiB": 83.53172299916613,
+        "window_start": 1794700088.091,
+        "window_end": 1794700148.335
+      },
+      "combined_cpu_seconds_per_TiB": 159.04900697773837,
+      "trial_id": "acceptance/p1-r3-new"
+    },
+    {
+      "name": "p4-r1-downloads",
+      "streams": 4,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3036978244781494,
+        "receiver": 2.1171977519989014
+      },
+      "receiver": {
+        "bytes": 356330678276,
+        "seconds": 60.2739999294281,
+        "gbps": 47.2947776743817,
+        "cpu_seconds": 89.51493616853844,
+        "cores": 1.4851334949289434,
+        "cpu_seconds_per_TiB": 276.2117302195911,
+        "window_start": 1794700161.352,
+        "window_end": 1794700221.626
+      },
+      "sender": {
+        "bytes": 356415335952,
+        "seconds": 60.28499984741211,
+        "gbps": 47.29738234773174,
+        "cpu_seconds": 68.69478042398285,
+        "cores": 1.1395003831443444,
+        "cpu_seconds_per_TiB": 211.91767644325026,
+        "window_start": 1794700161.548,
+        "window_end": 1794700221.833
+      },
+      "combined_cpu_seconds_per_TiB": 488.12940666284135,
+      "trial_id": "acceptance/p4-r1-downloads"
+    },
+    {
+      "name": "p4-r1-new",
+      "streams": 4,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.29549694061279297,
+        "receiver": 1.0079970359802246
+      },
+      "receiver": {
+        "bytes": 325506993928,
+        "seconds": 60.246999979019165,
+        "gbps": 43.22299786430618,
+        "cpu_seconds": 87.28615545066246,
+        "cores": 1.4488050107235149,
+        "cpu_seconds_per_TiB": 294.838957847693,
+        "window_start": 1794700234.204,
+        "window_end": 1794700294.451
+      },
+      "sender": {
+        "bytes": 325243109376,
+        "seconds": 60.26200008392334,
+        "gbps": 43.1772073841629,
+        "cpu_seconds": 66.38278764037406,
+        "cores": 1.1015696051894504,
+        "cpu_seconds_per_TiB": 224.41258489629394,
+        "window_start": 1794700234.494,
+        "window_end": 1794700294.756
+      },
+      "combined_cpu_seconds_per_TiB": 519.2515427439869,
+      "trial_id": "acceptance/p4-r1-new"
+    },
+    {
+      "name": "p4-r2-downloads",
+      "streams": 4,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3049068450927734,
+        "receiver": 2.1159069538116455
+      },
+      "receiver": {
+        "bytes": 310248509364,
+        "seconds": 60.25999999046326,
+        "gbps": 41.18798664627944,
+        "cpu_seconds": 88.1152095948215,
+        "cores": 1.4622504083764787,
+        "cpu_seconds_per_TiB": 312.2777212758708,
+        "window_start": 1794700380.659,
+        "window_end": 1794700440.919
+      },
+      "sender": {
+        "bytes": 310201075080,
+        "seconds": 60.257999897003174,
+        "gbps": 41.183056272722695,
+        "cpu_seconds": 65.84092134966299,
+        "cores": 1.092650294769201,
+        "cpu_seconds_per_TiB": 233.37397714940101,
+        "window_start": 1794700380.865,
+        "window_end": 1794700441.123
+      },
+      "combined_cpu_seconds_per_TiB": 545.6516984252719,
+      "trial_id": "acceptance/p4-r2-downloads"
+    },
+    {
+      "name": "p4-r2-new",
+      "streams": 4,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.2968108654022217,
+        "receiver": 0.9963109493255615
+      },
+      "receiver": {
+        "bytes": 313852121516,
+        "seconds": 60.262500047683716,
+        "gbps": 41.66466658604064,
+        "cpu_seconds": 86.59585273199976,
+        "cores": 1.4369774347808228,
+        "cpu_seconds_per_TiB": 303.3694548123611,
+        "window_start": 1794700306.757,
+        "window_end": 1794700367.0195
+      },
+      "sender": {
+        "bytes": 313985597440,
+        "seconds": 60.269999980926514,
+        "gbps": 41.67719894333714,
+        "cpu_seconds": 65.94620830669177,
+        "cores": 1.0941796636396481,
+        "cpu_seconds_per_TiB": 230.9297733148465,
+        "window_start": 1794700307.058,
+        "window_end": 1794700367.328
+      },
+      "combined_cpu_seconds_per_TiB": 534.2992281272076,
+      "trial_id": "acceptance/p4-r2-new"
+    },
+    {
+      "name": "p4-r3-downloads",
+      "streams": 4,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.3025641441345215,
+        "receiver": 2.1120641231536865
+      },
+      "receiver": {
+        "bytes": 314349493744,
+        "seconds": 60.25499987602234,
+        "gbps": 41.73588839310128,
+        "cpu_seconds": 88.93190733992733,
+        "cores": 1.4759257741749092,
+        "cpu_seconds_per_TiB": 311.06035844352067,
+        "window_start": 1794700454.322,
+        "window_end": 1794700514.577
+      },
+      "sender": {
+        "bytes": 314305420728,
+        "seconds": 60.249500036239624,
+        "gbps": 41.73384616157115,
+        "cpu_seconds": 67.05118758132316,
+        "cores": 1.1128920163817522,
+        "cpu_seconds_per_TiB": 234.56025744352317,
+        "window_start": 1794700454.51,
+        "window_end": 1794700514.7595
+      },
+      "combined_cpu_seconds_per_TiB": 545.6206158870439,
+      "trial_id": "acceptance/p4-r3-downloads"
+    },
+    {
+      "name": "p4-r3-new",
+      "streams": 4,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.29131388664245605,
+        "receiver": 1.0138139724731445
+      },
+      "receiver": {
+        "bytes": 297292071536,
+        "seconds": 60.26200008392334,
+        "gbps": 39.466605306425784,
+        "cpu_seconds": 87.17581607274938,
+        "cores": 1.4466133873974438,
+        "cpu_seconds_per_TiB": 322.41298241699997,
+        "window_start": 1794700527.001,
+        "window_end": 1794700587.263
+      },
+      "sender": {
+        "bytes": 297384542208,
+        "seconds": 60.269999980926514,
+        "gbps": 39.47364092279575,
+        "cpu_seconds": 63.25777988158661,
+        "cores": 1.049573252059161,
+        "cpu_seconds_per_TiB": 233.88123676734986,
+        "window_start": 1794700527.279,
+        "window_end": 1794700587.549
+      },
+      "combined_cpu_seconds_per_TiB": 556.2942191843498,
+      "trial_id": "acceptance/p4-r3-new"
+    },
+    {
+      "name": "p1-r1-downloads",
+      "streams": 1,
+      "build": "downloads",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 1.305398941040039,
+        "receiver": 2.0888988971710205
+      },
+      "receiver": {
+        "bytes": 978578483044,
+        "seconds": 60.48099994659424,
+        "gbps": 129.4394581978607,
+        "cpu_seconds": 53.887860236324094,
+        "cores": 0.8909882489361618,
+        "cpu_seconds_per_TiB": 60.547344901249176,
+        "window_start": 1794700687.229,
+        "window_end": 1794700747.71
+      },
+      "sender": {
+        "bytes": 978054871872,
+        "seconds": 60.460999965667725,
+        "gbps": 129.41299315954157,
+        "cpu_seconds": 60.50450696575254,
+        "cores": 1.0007195878352908,
+        "cpu_seconds_per_TiB": 68.01807429717013,
+        "window_start": 1794700687.446,
+        "window_end": 1794700747.907
+      },
+      "combined_cpu_seconds_per_TiB": 128.5654191984193,
+      "trial_id": "replacement-p1/p1-r1-downloads"
+    },
+    {
+      "name": "p1-r1-new",
+      "streams": 1,
+      "build": "new",
+      "profiled": false,
+      "counter_method": "identical read-only agent: transport.getTotalBytes",
+      "startup_seconds_to_first_counter": {
+        "sender": 0.30219316482543945,
+        "receiver": 1.013193130493164
+      },
+      "receiver": {
+        "bytes": 912293838588,
+        "seconds": 60.44850015640259,
+        "gbps": 120.736671543884,
+        "cpu_seconds": 53.84542082708806,
+        "cores": 0.8907652081982196,
+        "cpu_seconds_per_TiB": 64.89539203016828,
+        "window_start": 1794700760.34,
+        "window_end": 1794700820.7885
+      },
+      "sender": {
+        "bytes": 912051404800,
+        "seconds": 60.46499991416931,
+        "gbps": 120.67164886723444,
+        "cpu_seconds": 60.44499902362615,
+        "cores": 0.9996692154044232,
+        "cpu_seconds_per_TiB": 72.86867704782458,
+        "window_start": 1794700760.647,
+        "window_end": 1794700821.112
+      },
+      "combined_cpu_seconds_per_TiB": 137.76406907799287,
+      "trial_id": "replacement-p1/p1-r1-new"
+    }
+  ],
+  "interference_decision": {
+    "decided_at_epoch": 1794700255.899521,
+    "user_confirmed_other_tests": true,
+    "user_confirmed_stopped": true,
+    "excluded_from_primary_table": [
+      "acceptance/p1-r3-downloads",
+      "acceptance/p1-r3-new"
+    ],
+    "reason": "Additional Java transfer/test workloads observed in host-load logs during both measurement windows; user confirmed concurrent tests. Raw data retained. Replace this entire pair, regardless of replacement performance.",
+    "replacement_planned": "one paired P1 run after P4 acceptance finishes"
+  },
+  "commands": {
+    "acceptance/p1-r1-downloads": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r1-downloads/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r1-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62536",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r1-downloads/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r1-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62536",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62537"
+      ]
+    },
+    "acceptance/p1-r1-new": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r1-new/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r1-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62547",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r1-new/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r1-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62547",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62548"
+      ]
+    },
+    "acceptance/p1-r2-downloads": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r2-downloads/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r2-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62575",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r2-downloads/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r2-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62575",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62576"
+      ]
+    },
+    "acceptance/p1-r2-new": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r2-new/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r2-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62560",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r2-new/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r2-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62560",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62561"
+      ]
+    },
+    "acceptance/p1-r3-downloads": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r3-downloads/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r3-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62588",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r3-downloads/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r3-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62588",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62589"
+      ]
+    },
+    "acceptance/p1-r3-new": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r3-new/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r3-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62607",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r3-new/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p1-r3-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62607",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62608"
+      ]
+    },
+    "acceptance/p4-r1-downloads": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r1-downloads/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r1-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62623",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r1-downloads/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r1-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62623",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62624"
+      ]
+    },
+    "acceptance/p4-r1-new": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r1-new/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r1-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62646",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r1-new/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r1-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62646",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62647"
+      ]
+    },
+    "acceptance/p4-r2-downloads": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r2-downloads/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r2-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62683",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r2-downloads/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r2-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62683",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62684"
+      ]
+    },
+    "acceptance/p4-r2-new": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r2-new/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r2-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62665",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r2-new/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r2-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62665",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62666"
+      ]
+    },
+    "acceptance/p4-r3-downloads": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r3-downloads/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r3-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62696",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r3-downloads/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r3-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62696",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62697"
+      ]
+    },
+    "acceptance/p4-r3-new": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r3-new/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r3-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62713",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r3-new/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/acceptance/p4-r3-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62713",
+        "-P",
+        "4",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62714"
+      ]
+    },
+    "replacement-p1/p1-r1-downloads": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/replacement-p1/p1-r1-downloads/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/replacement-p1/p1-r1-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62736",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/replacement-p1/p1-r1-downloads/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/replacement-p1/p1-r1-downloads",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/downloads.jar",
+        "-noupdates",
+        "-p",
+        "62736",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62737"
+      ]
+    },
+    "replacement-p1/p1-r1-new": {
+      "sender": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/replacement-p1/p1-r1-new/sender.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/replacement-p1/p1-r1-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62747",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-c",
+        "127.0.0.1",
+        "-nettest"
+      ],
+      "receiver": [
+        "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+        "-javaagent:/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/counter-agent.jar=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/replacement-p1/p1-r1-new/receiver.csv",
+        "-Djava.io.tmpdir=/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/replacement-p1/p1-r1-new",
+        "-jar",
+        "/Users/mac/Documents/ChatGPT/FDT/fdt/target/mac-downloads-comparison/new.jar",
+        "-noupdates",
+        "-p",
+        "62747",
+        "-P",
+        "1",
+        "-bs",
+        "1M",
+        "-bio",
+        "-sn",
+        "2",
+        "-reportDelay",
+        "1",
+        "-FDT_LISTEN",
+        "127.0.0.1",
+        "-tp",
+        "62748"
+      ]
+    }
+  }
+}

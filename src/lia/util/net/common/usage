@@ -7,6 +7,12 @@ Usage: java -jar fdt.jar [ OPTIONS ]
 STANDALONE_ARGS: [file1 ...]|[-fl <fileList>]
 SCP_SYNTAX: [-gsissh] [[user@][host1:]]file1 [[user@][host2:]]file2
 
+Server / agent ports:
+   -p <port>            Known control/discovery port (default 54321).
+   -tp <port,...>       Restrict TCP data listeners to this explicit list.
+                        Omit for OS-assigned ephemeral ports per session.
+                        Parallel streams share the session's data listener.
+
 Client specific:
    -c <host>		 connect to the specified <host>
    			 If this parameter is missing FDT will become server
@@ -20,6 +26,15 @@ Client specific:
    			 [K(ilo)|M(ega)] may be used as suffixes
    -P <numberOfStreams>	 number of paralel streams(sockets) to use
    			 Default is 4
+   -dataBind <address>   Local address for outgoing TCP data streams.
+   -tcpSendBuffer <size> Explicit TCP send buffer. Overrides -ss locally.
+   -tcpReceiveBuffer <size> Explicit TCP receive buffer, including listeners.
+   -readDepth <1..64>    Outstanding positional reads for one regular file
+                         on a partition. Defaults to 1.
+   -diskIO <buffered|direct> File I/O mode. Direct requires Linux, JDK 21+
+                         and a filesystem that reports STATX_DIOALIGN.
+   -sendfile             Try FileChannel.transferTo for buffered regular
+                         files. Keep the source files immutable.
    -limit <rate>	 Restrict the transfer speed at the specified rate
    			 [K(ilo)|M(ega)] may be used. If no suffix is specified
    			 Bytes/s is considered to be the default.
@@ -56,6 +71,10 @@ Client/Server:
    			 FDT will act only as a network benchmark tool.
    			 If the server is started with this flag *ALL* network
    			 transfers will be considered benchmark transfers!
+   -genb                 Initialize the benchmark transmit buffer with
+                         random bytes once per TCP stream.
+   -transport <tcp|uring|rdma> TCP is the default. The experimental
+                         Linux native modes require -nettest.
    -nolock		 Disables file locking on the writer side. Default this
 			 flag is false, which means that FDT tries to aquire
 			 an exclusive file lock for the file which is written.

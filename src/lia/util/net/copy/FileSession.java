@@ -34,6 +34,19 @@ public abstract class FileSession extends IOSession {
     protected volatile File file;
     protected volatile int partitionID;
     protected volatile long lastModified;
+    protected int directAlignment;
+
+    public final int directAlignment() {
+        return directAlignment;
+    }
+
+    public final boolean usesLocalFileIO() {
+        return fileChannelProvider.supportsPositionalReads();
+    }
+
+    public final void checkDirectBuffer(java.nio.ByteBuffer buffer, long offset) throws IOException {
+        DirectFileIO.checkBuffer(buffer, offset, directAlignment, file.toPath());
+    }
 
     public FileSession(UUID uid, FDTSession fdtSession, String fileName, boolean isLoop,
                        FileChannelProvider fileChannelProvider) {

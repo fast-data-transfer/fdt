@@ -74,6 +74,10 @@ public class FileReaderSession extends FileSession {
             }
 
             try {
+                if (fileChannelProvider.usesDirectIO() && file.isFile()) {
+                    if (isLoop || sessionSize < 0) throw new IOException("Direct I/O requires a fixed file size: " + file);
+                    directAlignment = DirectFileIO.alignment(file.toPath());
+                }
                 fileChannel = this.fileChannelProvider.getFileChannel(file, null);
             } catch (Exception ex) {
                 close("Cannot instantiate fileChannel", ex);
@@ -82,6 +86,10 @@ public class FileReaderSession extends FileSession {
         }
 
         return fileChannel;
+    }
+
+    public boolean supportsPositionalReads() {
+        return fileChannelProvider.supportsPositionalReads() && !isLoop && sessionSize > 0;
     }
 
     // this is always called with closeLock taken !

@@ -47,8 +47,15 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
     private UUID fdtSessionID;
     private volatile ObjectOutputStream oos = null;
     private volatile ObjectInputStream ois = null;
+    private static final ObjectInputFilter MANAGED_INPUT = ObjectInputFilter.Config.createFilter(
+            "maxdepth=16;maxarray=250000;lia.util.net.copy.transport.CtrlMsg;"
+            + "lia.util.net.copy.transport.FDTSessionConfigMsg;lia.util.net.copy.transport.FDTListFilesMsg;"
+            + "java.lang.String;java.lang.Boolean;java.lang.Number;java.lang.Integer;java.lang.Long;java.lang.Object;"
+            + "java.util.HashMap;java.util.LinkedHashMap;java.util.ArrayList;java.util.Arrays$ArrayList;"
+            + "java.util.Map$Entry;java.util.UUID;!*");
     private volatile String fullRemoteVersion;
     private volatile String myName;
+    private Map<String, Object> wireConfiguration;
 
     private volatile ScheduledFuture<?> ccptFuture;
 
@@ -62,7 +69,7 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
      * @throws Exception
      */
     public ControlChannel(String address, int port, UUID sessionID, ControlChannelNotifier notifier) throws Exception {
-        this(InetAddress.getByName(address), port, sessionID, notifier);
+        this(InetAddress.getByName(address), port, sessionID, notifier, null);
     }
 
     /**
@@ -76,6 +83,12 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
      */
     public ControlChannel(InetAddress inetAddress, int port, UUID fdtSessionID, ControlChannelNotifier notifier)
             throws Exception {
+        this(inetAddress, port, fdtSessionID, notifier, null);
+    }
+
+    private ControlChannel(InetAddress inetAddress, int port, UUID fdtSessionID,
+                           ControlChannelNotifier notifier, Map<String, Object> wireConfiguration) throws Exception {
+        this.wireConfiguration = wireConfiguration;
         try {
             this.notifier = notifier;
             this.fdtSessionID = fdtSessionID;
@@ -101,6 +114,7 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
             }
 
             // from now on only CtrlMsg will be sent
+            controlSocket.setSoTimeout(CONNECT_TIMEOUT);
             initStreams();
             controlSocket.setSoTimeout(1000);
 
@@ -126,6 +140,7 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
 
             this.notifier = notifier;
 
+            controlSocket.setSoTimeout(CONNECT_TIMEOUT);
             initStreams();
             controlSocket.setTcpNoDelay(true);
             controlSocket.setSoTimeout(1000);
@@ -151,6 +166,7 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
 
             this.notifier = notifier;
 
+            controlSocket.setSoTimeout(CONNECT_TIMEOUT);
             initStreams();
             controlSocket.setTcpNoDelay(true);
             controlSocket.setSoTimeout(1000);
@@ -159,6 +175,10 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
             close("Cannot instantiate ControlChannel", t);
             throw new Exception(t);
         }
+    }
+
+    public InetAddress localAddress() {
+        return controlSocket.getLocalAddress();
     }
 
     public boolean isSocketClosed() {
@@ -191,6 +211,10 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
             throw ex;
         }
 
+        if (config.getConfigMap().containsKey("fdt.management.enabled")) {
+            ois.setObjectInputFilter(MANAGED_INPUT);
+        }
+
         // wait for remote version
         CtrlMsg ctrlMsg = (CtrlMsg) ois.readObject();
         if (ctrlMsg.tag != CtrlMsg.PROTOCOL_VERSION) {
@@ -200,7 +224,22 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
 
         this.fullRemoteVersion = (String) ctrlMsg.message;
 
-        ctrlMsg = new CtrlMsg(CtrlMsg.INIT_FDT_CONF, Config.getInstance().getConfigMap());
+        Map<String, Object> options = new HashMap<>(wireConfiguration == null ? config.getConfigMap() : wireConfiguration);
+        options.remove("fdt.management.enabled");
+        options.remove("-sessionDirectory");
+        options.remove("-dataBind");
+        options.remove("-tcpSendBuffer");
+        options.remove("-tcpReceiveBuffer");
+        options.remove("-diskIO");
+        options.remove("-readDepth");
+        options.remove("-sendfile");
+        options.remove("-transport");
+        options.remove("fdt.nativeData.request");
+        options.put("fdt.nativeData.v1", "1");
+        if (wireConfiguration == null && !"tcp".equals(config.getTransportMode())) {
+            options.put("fdt.nativeData.request", config.getTransportMode());
+        }
+        ctrlMsg = new CtrlMsg(CtrlMsg.INIT_FDT_CONF, options);
         sendMsgImpl(ctrlMsg);
 
         // wait for remote config
@@ -211,6 +250,10 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
         }
 
         this.remoteConf = (HashMap<String, Object>) ctrlMsg.message;
+        if (wireConfiguration == null && !remoteConf.containsKey("fdt.portProbe") && !"tcp".equals(config.getTransportMode())
+                && !remoteConf.containsKey("fdt.nativeData.v1")) {
+            throw new FDTProcolException("Peer does not support native data transport negotiation");
+        }
         try {
 
             if (DirectByteBufferPool.initInstance(Integer.parseInt((String) remoteConf.get("-bs")),
@@ -237,12 +280,8 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
 
             sendMsgImpl(new CtrlMsg(CtrlMsg.SESSION_ID, fdtSessionID));
         }
-        Utils.initLogger(config.getLogLevel(), null, new Properties());
         myName = " ControlThread for ( " + fdtSessionID + " ) " + controlSocket.getInetAddress() + ":"
                 + controlSocket.getPort();
-        if (Utils.isTransferPort(localPort)) {
-            config.registerTransferPortForSession(localPort, fdtSessionID.toString());
-        }
         logger.log(Level.INFO, "NEW CONTROL stream for " + fdtSessionID + " initialized ");
 
         final long localKA = Config.getInstance().getKeepAliveDelay(TimeUnit.NANOSECONDS);
@@ -278,19 +317,15 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
 
     private final void cleanup() {
         if (cleanupFinished.compareAndSet(false, true)) {
+            synchronized (qToSend) { qToSend.notifyAll(); }
             Utils.cancelFutureIgnoringException(ccptFuture, false);
             Utils.closeIgnoringExceptions(ois);
-            if(oos != null)
-				try {
-					oos.flush();
-				} catch (IOException e) {
-				}
-            Utils.closeIgnoringExceptions(oos);
-            // give the output stream time to flush
-            try {
-				Thread.sleep(1000);
-			} catch (InterruptedException e) {
-			}
+            // Closing the input/socket first unblocks an in-flight send. Serialize
+            // output cleanup with the sender to protect ObjectOutputStream state.
+            synchronized (this) {
+                Utils.closeIgnoringExceptions(oos);
+            }
+            // flush/close are synchronous; no sleep is needed before closing the socket.
             Utils.closeIgnoringExceptions(controlSocket);
 
             if (notifier != null) {
@@ -312,7 +347,10 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
         if (logger.isLoggable(Level.FINEST)) {
             Thread.dumpStack();
         }
-        qToSend.add(ctrlMsg);
+        synchronized (qToSend) {
+            qToSend.add(ctrlMsg);
+            qToSend.notifyAll();
+        }
     }
 
     public void sendSessionIDToCoordinator(CtrlMsg ctrlMsg) {
@@ -359,6 +397,9 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
             logger.log(Level.FINEST, "[ ControlChannel ] [ sendListFilesMessage ] waiting for response " + ctrlMsg);
             CtrlMsg newCtrlMsg = getResponse();
             logger.log(Level.FINER, "[ CtrlChannel ] [ sendListFilesMessage ] listing files on remote machine: " + newCtrlMsg.message.toString());
+            if (newCtrlMsg.tag != CtrlMsg.LIST_FILES || !(newCtrlMsg.message instanceof FDTListFilesMsg)) {
+                throw new IOException("Remote listing rejected: " + newCtrlMsg.message);
+            }
             FDTListFilesMsg msg = (FDTListFilesMsg) newCtrlMsg.message;
             return msg.filesInDir;
         } catch (Exception e) {
@@ -382,12 +423,35 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
             if (logger.isLoggable(Level.FINER)) {
                 logger.log(Level.FINER, "[ CtrlChannel ] [ sendTransferPortMessage ] got response: " + newCtrlMsg.message);
             }
+            if (newCtrlMsg.tag != CtrlMsg.REMOTE_TRANSFER_PORT) throw new IOException("Invalid transfer-port response");
             return (Integer) newCtrlMsg.message;
         } catch (Exception e) {
             logger.log(Level.WARNING, "Failed to retrieve response from server", e);
         }
         cleanup();
         return -1;
+    }
+
+    public static Request request(String host, int port, ControlChannelNotifier notifier) throws Exception {
+        Map<String, Object> options = new HashMap<>(config.getConfigMap());
+        options.put("fdt.portProbe", "1");
+        options.remove("-pull");
+        options.remove("-sID");
+        return new Request(new ControlChannel(InetAddress.getByName(host), port, UUID.randomUUID(), notifier, options));
+    }
+
+    public static final class Request implements AutoCloseable {
+        public final ControlChannel channel;
+
+        private Request(ControlChannel channel) {
+            this.channel = channel;
+        }
+
+        @Override
+        public void close() {
+            channel.close(null, null);
+            channel.cleanup();
+        }
     }
 
     public String sendCoordinatorMessage(CtrlMsg ctrlMsg) throws IOException {
@@ -401,6 +465,9 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
             sendMsgImpl(ctrlMsg);
             sendAllMsgs();
             CtrlMsg newCtrlMsg = getResponse();
+            if (newCtrlMsg.tag != CtrlMsg.THIRD_PARTY_COPY || !(newCtrlMsg.message instanceof String)) {
+                throw new IOException("Invalid copy acknowledgement");
+            }
             logger.info("Remote job session ID: " + newCtrlMsg.message.toString());
             return newCtrlMsg.message.toString();
 
@@ -412,30 +479,16 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
     }
 
     private CtrlMsg getResponse() throws Exception {
-        Exception t = null;
-        CtrlMsg newCtrlMsg = null;
-        logger.log(Level.FINEST, "[ ControlChannel ] [ getResponse] will wait for response " + (MAX_RETRIES * RETRY_TIMEOUT) + "ms");
-        for (int i = 1; i <= MAX_RETRIES; i++) {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        while (System.nanoTime() < deadline) {
             try {
-                logger.log(Level.FINER, "[ ControlChannel ] [ getResponse] trying to read CtrlMsg for " + i + " time");
-                newCtrlMsg = (CtrlMsg) ois.readObject();
-                logger.log(Level.FINER, "[ ControlChannel ] [ getResponse] read CtrlMsg " + newCtrlMsg);
-                return newCtrlMsg;
-            } catch (Exception e) {
-                logger.log(Level.FINEST, "[ ControlChannel ] [ getResponse] failed to read CtrlMsg ", e);
-                t = e;
-                Thread.sleep(RETRY_TIMEOUT);
-                logger.log(Level.FINEST, "[ ControlChannel ] [ getResponse] waited for " + RETRY_TIMEOUT + "ms");
-            } finally {
-
-                if (newCtrlMsg == null && i >= MAX_RETRIES) {
-                    logger.log(Level.FINEST, "[ ControlChannel ] [ getResponse] CtrlMsg " + newCtrlMsg , t);
-                    throw t;
-                }
+                CtrlMsg reply = (CtrlMsg) ois.readObject();
+                if (reply.tag != CtrlMsg.KEEP_ALIVE_MSG) return reply;
+            } catch (SocketTimeoutException ignored) {
+                // Wait for the command response until the deadline.
             }
         }
-        logger.log(Level.FINEST, "[ ControlChannel ] [ getResponse] got message null");
-        return null;
+        throw new SocketTimeoutException("No FDT command response");
     }
 
     public void emptyMsgQueue() throws Exception {
@@ -452,7 +505,7 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
         }
     }
 
-    private void sendMsgImpl(Object o) throws Exception {
+    private synchronized void sendMsgImpl(Object o) throws Exception {
         try {
             logger.log(Level.INFO, " [ ControlChannel ] sending message " + o);
             oos.writeObject(o);
@@ -470,6 +523,25 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
     @Override
     public void run() {
         final BlockingQueue<Object> notifQueue = new ArrayBlockingQueue<Object>(10);
+        // Receiving can block for a full SO_TIMEOUT. Wake a dedicated sender only
+        // when there is work, so handshake messages and keepalives are prompt.
+        Thread sender = new Thread(() -> {
+            try {
+                while (!cleanupFinished.get() && !isSocketClosed()) {
+                    synchronized (qToSend) {
+                        while (qToSend.isEmpty() && !cleanupFinished.get() && !isSocketClosed()) {
+                            qToSend.wait();
+                        }
+                    }
+                    if (!cleanupFinished.get()) sendAllMsgs();
+                }
+            } catch (Throwable failure) {
+                close("Control sender failed", failure);
+                cleanup();
+            }
+        }, "Control sender for " + fdtSessionID);
+        sender.setDaemon(true);
+        sender.start();
 
         // TODO - stupid hack; but gets stuck otherwise; no time to check in details ...
         final Thread iNotif = new Thread() {
@@ -519,7 +591,6 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
 
             while ((controlSocket != null) && !controlSocket.isClosed()) {
                 try {
-                    sendAllMsgs();
                     Object o = ois.readObject();
                     if (o == null) {
                         continue;
@@ -574,7 +645,6 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
                 }
             }
         } finally {
-            config.releaseRemoteTransferPort(fdtSessionID.toString());
             if ((downMessage() != null) || (downCause() != null)) {
                 close(downMessage(), downCause());
             } else {
@@ -610,7 +680,7 @@ public class ControlChannel extends AbstractFDTCloseable implements Runnable {
                                 if ((controlSocket == null) || controlSocket.isClosed()) {
                                     break;
                                 }
-                                qToSend.add(new CtrlMsg(CtrlMsg.END_SESSION_FIN2, downMessage()
+                                sendCtrlMessage(new CtrlMsg(CtrlMsg.END_SESSION_FIN2, downMessage()
                                         + Utils.getStackTrace(downCause())));
                             } catch (Throwable ignored) {
                                 //if we're interruped - tough luck

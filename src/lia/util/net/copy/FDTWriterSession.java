@@ -12,7 +12,6 @@ import lia.util.net.copy.filters.ProcessorInfo;
 import lia.util.net.copy.transport.*;
 
 import java.io.File;
-import java.net.InetAddress;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Path;
@@ -42,14 +41,15 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
     private static final DiskWriterManager dwm = DiskWriterManager.getInstance();
     private final AtomicBoolean finalCleaupExecuted = new AtomicBoolean(false);
     private final AtomicBoolean finishNotifiedExecuted = new AtomicBoolean(false);
+    private volatile String fileCommitError;
     private String destinationDir;
     private String[] fileList;
     private ProcessorInfo processorInfo;
 
     public FDTWriterSession(int transferPort) throws Exception {
         super(FDTSession.CLIENT, transferPort);
-        Utils.initLogger(config.getLogLevel(), new File(System.getProperty("java.io.tmpdir") + File.separatorChar + sessionID + ".log"), new Properties());
-        dwm.addSession(this);
+        SessionReports.started(this);
+        if (!isNetTest) dwm.addSession(this);
         sendInitConf();
         this.monID = config.getMonID();
     }
@@ -62,9 +62,14 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
      */
     public FDTWriterSession(ControlChannel cc) throws Exception {
         super(cc, FDTSession.SERVER);
-        Utils.initLogger(config.getLogLevel(), new File("/tmp/" + sessionID + ".log"), new Properties());
-        dwm.addSession(this);
+        SessionReports.started(this);
+        if (!isNetTest) dwm.addSession(this);
         this.monID = (String) cc.remoteConf.get("-monID");
+    }
+
+    void fileCommitFailed(String error) {
+        fileCommitError = error;
+        close(error, new java.io.IOException(error));
     }
 
     public void setControlChannel(ControlChannel controlChannel) {
@@ -83,7 +88,7 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
             StringBuilder downNotif = null;
 
             try {
-                if (downMessage() != null && downCause() != null) {
+                if (downMessage() != null || downCause() != null) {
 
                     downNotif = new StringBuilder();
 
@@ -117,6 +122,9 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
     private void finalCleanup() {
 
         if (finalCleaupExecuted.compareAndSet(false, true)) {
+            if (isNetTest && transportProvider != null) {
+                transportProvider.stopNetTestStreams();
+            }
 
             final boolean isFinest = logger.isLoggable(Level.FINEST);
             final boolean isFiner = isFinest || logger.isLoggable(Level.FINER);
@@ -130,7 +138,7 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
             final Date endDate = new Date();
 
             NetloggerRecord nlrec = new NetloggerRecord();
-            nlrec.setBlock(DirectByteBufferPool.getInstance().getBufferSize());
+            nlrec.setBlock(payloadBufferSize());
             nlrec.setBuffer(Math.max(0, config.getSockBufSize()));
             if (downCause() == null && downMessage() == null) {
                 nlrec.setCode("226");  // = "Closing data connection. Requested file action successful."
@@ -139,12 +147,8 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
             }
             nlrec.setCompleted(endDate);
             nlrec.setDestination(controlChannel.remoteAddress);
-            try {
-                nlrec.setHost(InetAddress.getLocalHost());
-            } catch (java.net.UnknownHostException ex) {
-                /* do nothing */
-            }
-            nlrec.setNbytes(getTotalBytes());
+            nlrec.setHost(controlChannel.localAddress());
+            nlrec.setNbytes(isNetTest && transportProvider != null ? transportProvider.getTotalBytes() : getTotalBytes());
             nlrec.setStart(new Date(startTimeMillis));
             if (getTransportProvider() != null) {
                 nlrec.setStreams(getTransportProvider().getNumberOfStreams());
@@ -256,7 +260,7 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
             }
 
             try {
-                doPostProcessing();
+                if (!isNetTest) doPostProcessing();
             } catch (Throwable t1) {
                 logger.log(Level.WARNING, "[ FDTWriterSession ] [ finalCleanup  Got exception in postProcessing", t1);
             }
@@ -285,7 +289,8 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
                 }
             }
             try {
-                FDTSessionManager.getInstance().finishSession(sessionID, downMessage(), downCause());
+                String error = fileCommitError == null ? downMessage() : fileCommitError;
+                FDTSessionManager.getInstance().finishSession(sessionID, error, downCause());
             } catch (Throwable ignore) {
                 if (isFinest) {
                     logger.log(Level.FINEST,
@@ -314,7 +319,9 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
         final String downMessage = downMessage();
         final Throwable downCause = downCause();
 
-        if (downMessage == null && downCause == null) {
+        if (isNetTest) {
+            finalCleanup();
+        } else if (downMessage == null && downCause == null) {
             checkFinished(null);
         } else {
             final String downLogMsg = (downMessage == null) ? "N/A" : downMessage;
@@ -331,8 +338,10 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
 
         sccm.destinationDir = config.getDestinationDir();
         sccm.fileLists = config.getFileList();
+        sccm.sessionLogId = config.getSessionLogId();
         sccm.remappedFileLists = config.getRemappedFileList();
         sccm.recursive = config.isRecursive();
+        sccm.backupDestination = config.getConfigMap().containsKey("-backupDestination");
         this.destinationDir = sccm.destinationDir;
 
         controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.INIT_FDTSESSION_CONF, sccm));
@@ -357,8 +366,12 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
 
     @Override
     public void handleFinalFDTSessionConf(CtrlMsg ctrlMsg) throws Exception {
+        if (isNetTest) {
+            sendFinishedSessions();
+            prepareTransport();
+            return;
+        }
         final boolean isFiner = logger.isLoggable(Level.FINER);
-        config.registerTransferPortForSession(controlChannel.localPort, sessionID().toString());
         FDTSessionConfigMsg sccm = (FDTSessionConfigMsg) ctrlMsg.message;
 
         this.destinationDir = sccm.destinationDir;
@@ -432,7 +445,7 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
              	
             final FileWriterSession fws = new FileWriterSession(sccm.fileIDs[i], this,
                     this.destinationDir + File.separator
-                            + ((shouldReplace) ? fName.replace(remoteCharSeparator, File.separatorChar) : oFileName),
+                            + outputName(sccm, fName, oFileName, remoteCharSeparator, shouldReplace),
                     sccm.fileSizes[i], sccm.lastModifTimes[i], isLoop, writeMode, noTmp, noLock, fcp);
             fileSessions.put(fws.sessionID, fws);
             if (hasPreProc) {
@@ -440,6 +453,10 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
                 preProcMap.put(fwsCopy.fileName(), fwsCopy);
             }
             setSessionSize(sessionSize() + fws.sessionSize());
+        }
+
+        if (hasPreProc && (sccm.backupDestination || AgentManagement.enabled())) {
+            throw new java.io.IOException("Managed destination writes require resolved FDT paths without writer filters");
         }
 
         if (hasPreProc) {
@@ -458,8 +475,17 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
             }
         }
 
+        if (!isNetTest && (sccm.backupDestination || AgentManagement.enabled() || config.getConfigMap().containsKey("-coordinatorOutput"))) {
+            DestinationBackups.prepare(this, Paths.get(this.destinationDir), fileSessions.values(), sccm.backupDestination);
+        }
+
         for (final FileSession fws : fileSessions.values()) {
-            if (resumeManager.isFinished(fws)) {
+            boolean finished = resumeManager.isFinished(fws);
+            if (!finished && fws.sessionSize() == 0) {
+                resumeManager.createEmpty(fws);
+                finished = true;
+            }
+            if (finished) {
                 if (isFiner) {
                     logger.log(Level.FINER,
                             "\n\n\n ====> [ FDTWriterSession ] the file session " + fws.sessionID + " is Finished!");
@@ -477,7 +503,11 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
 
         buildPartitionMap();
         sendFinishedSessions();
+        prepareTransport();
+        checkFinished(null);
+    }
 
+    private void prepareTransport() throws Exception {
         // I will start the transport writer and notify the FDTReader Peer
         if (role == SERVER) {
             // just to be sure
@@ -487,17 +517,27 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
                 throw new FDTProcolException(" Non null transport provider !");
             }
         } else if (role == CLIENT) {
-            transportProvider = new TCPSessionReader(this, this, InetAddress.getByName(config.getHostName()),
+            transportProvider = new TCPSessionReader(this, this, controlChannel.remoteAddress,
                     transferPort, config.getSockNum());
         }
 
         // Notify the reader that he can start to send the data
         logger.log(Level.FINER, "FWS handleFinalFDTSessionConf starting session on port: " + transferPort);
-        controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.START_SESSION, transferPort));
+        int dataPort = transportProvider.usesRdma() ? transportProvider.listenForRdma(controlChannel.localAddress()) : transferPort;
+        controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.START_SESSION, dataPort));
 
         setCurrentState(START_SENT);
 
-        checkFinished(null);
+    }
+
+    private static String outputName(FDTSessionConfigMsg config, String name, String basename,
+                                     char remoteSeparator, boolean convertSeparator) throws java.io.IOException {
+        if (!config.recursive && !convertSeparator) return basename;
+        String converted = convertSeparator ? name.replace(remoteSeparator, File.separatorChar) : name;
+        Path relative = Paths.get(converted);
+        if (relative.isAbsolute()) return basename;
+        if (relative.normalize().startsWith("..")) throw new java.io.IOException("Invalid destination path " + name);
+        return relative.normalize().toString();
     }
 
     public long getSize() {
@@ -510,11 +550,9 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
         if (logger.isLoggable(Level.FINEST)) {
             logger.log(Level.FINEST, "[ FDTWriterSession ] handleStartFDTSession. Msg: " + ctrlMsg);
         }
-        if (role == CLIENT) {
-            if (transportProvider == null) {
-                transportProvider = new TCPSessionReader(this, this, InetAddress.getByName(config.getHostName()),
-                        transferPort, config.getSockNum());
-            }
+        if (role == CLIENT && transportProvider == null) {
+            transportProvider = new TCPSessionReader(this, this, controlChannel.remoteAddress,
+                    transferPort, config.getSockNum());
         }
         if (config.getMonitor().equals(Config.OPENTSDB)) {
             MonitoringUtils monUtils = new MonitoringUtils(config, this);
@@ -522,12 +560,16 @@ public class FDTWriterSession extends FDTSession implements FileBlockConsumer {
         }
 
         setCurrentState(TRANSFERING);
-        transportProvider.startTransport(true);
+        if (!transportProvider.usesRdma()) transportProvider.startTransport(true);
     }
 
     @SuppressWarnings("unchecked")
     @Override
     public void handleEndFDTSession(CtrlMsg ctrlMsg) throws Exception {
+        if (isNetTest) {
+            close(ctrlMsg.message instanceof String ? (String) ctrlMsg.message : null, null);
+            return;
+        }
 
         if (logger.isLoggable(Level.FINER)) {
             logger.log(Level.FINER,

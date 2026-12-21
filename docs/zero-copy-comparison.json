@@ -1,0 +1,1185 @@
+{
+  "environment": {
+    "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c",
+    "warmup": 10,
+    "duration": 60,
+    "trials": 3,
+    "streams": 4,
+    "block_bytes": 1048576,
+    "limited_aggregate_bytes_per_second": 8589934592,
+    "socket_buffers": "OS defaults/autotuning",
+    "profiled": false,
+    "cgroup": {
+      "cpu.max": "max 100000\n",
+      "cpuset.cpus.effective": "0-3\n"
+    }
+  },
+  "image_id": "sha256:729a076f23f455daa64b4df899053c3ed200fe4e99cc3d1e8248de3c3a150365",
+  "trials": [
+    {
+      "name": "limited-1-fdt",
+      "result": {
+        "sender": {
+          "bytes": 513116471296,
+          "seconds": 59.70099997520447,
+          "gbps": 68.75817443716011,
+          "cpu_seconds": 23.320591494761295,
+          "cores": 0.3906231303403126,
+          "cpu_seconds_per_TiB": 49.971620381510874
+        },
+        "receiver": {
+          "bytes": 514591178484,
+          "seconds": 59.888999938964844,
+          "gbps": 68.73932495228699,
+          "cpu_seconds": 5.5139245215049275,
+          "cores": 0.09206906989805103,
+          "cpu_seconds_per_TiB": 11.781438119352424
+        },
+        "combined_cpu_seconds_per_TiB": 61.7530585008633,
+        "linux_host": {
+          "bytes": 514591178484,
+          "seconds": 59.888999938964844,
+          "gbps": 68.73932495228699,
+          "cpu_seconds": 29.32733704886232,
+          "cores": 0.4896948868531938,
+          "cpu_seconds_per_TiB": 62.66284663473415,
+          "softirq_cpu_seconds": 7.748225133302412,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "config": {
+        "jar": "/work/fdt.jar",
+        "out": "/work/clean-rerun/limited-1-fdt",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "nbio",
+        "transport": "tcp",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "8G",
+        "random_payload": true,
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "external_profiler": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 86399\nuser_usec 61283\nsystem_usec 25116\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/limited-1-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "41113",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/limited-1-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/limited-1-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "41113",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/limited-1-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "name": "limited-1-iperf",
+      "result": {
+        "sender": {
+          "bytes": 515369861120,
+          "seconds": 59.99971580505371,
+          "gbps": 68.71630696311944,
+          "cpu_seconds": 69.43658469609741,
+          "cores": 1.1572818931627147,
+          "cpu_seconds_per_TiB": 148.13891541988227
+        },
+        "receiver": {
+          "bytes": 515386638336,
+          "seconds": 59.99994468688965,
+          "gbps": 68.71828179516507,
+          "cpu_seconds": 12.535452698673549,
+          "cores": 0.2089244042488696,
+          "cpu_seconds_per_TiB": 26.74278876559083
+        },
+        "linux_host": {
+          "bytes": 515386638336,
+          "seconds": 59.99994468688965,
+          "gbps": 68.71828179516507,
+          "cpu_seconds": 80.63477661341585,
+          "cores": 1.3439141824914889,
+          "cpu_seconds_per_TiB": 172.02400662892416,
+          "softirq_cpu_seconds": 24.442329285802884
+        },
+        "combined_cpu_seconds_per_TiB": 174.8817041854731,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "51897",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush",
+          "-b",
+          "17179869184"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "51897",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "name": "limited-2-fdt",
+      "result": {
+        "sender": {
+          "bytes": 512612106240,
+          "seconds": 59.67799997329712,
+          "gbps": 68.71706243096189,
+          "cpu_seconds": 23.919664462578226,
+          "cores": 0.4008120994886066,
+          "cpu_seconds_per_TiB": 51.305751247302275
+        },
+        "receiver": {
+          "bytes": 512205393226,
+          "seconds": 59.63100004196167,
+          "gbps": 68.71665984009213,
+          "cpu_seconds": 6.214017792967789,
+          "cores": 0.10420784136766202,
+          "cpu_seconds_per_TiB": 13.339150483252316
+        },
+        "combined_cpu_seconds_per_TiB": 64.6449017305546,
+        "linux_host": {
+          "bytes": 512205393226,
+          "seconds": 59.63100004196167,
+          "gbps": 68.71665984009213,
+          "cpu_seconds": 30.636000464427525,
+          "cores": 0.513759629100121,
+          "cpu_seconds_per_TiB": 65.76392826915502,
+          "softirq_cpu_seconds": 8.248796603955952,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "config": {
+        "jar": "/work/fdt.jar",
+        "out": "/work/clean-rerun/limited-2-fdt",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "nbio",
+        "transport": "tcp",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "8G",
+        "random_payload": true,
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "external_profiler": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 234878957\nuser_usec 8298976\nsystem_usec 226579981\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/limited-2-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "48749",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/limited-2-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/limited-2-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "48749",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/limited-2-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "name": "limited-2-iperf",
+      "result": {
+        "sender": {
+          "bytes": 515375104000,
+          "seconds": 60.000646114349365,
+          "gbps": 68.71594056074622,
+          "cpu_seconds": 70.62881429534197,
+          "cores": 1.1771342288670927,
+          "cpu_seconds_per_TiB": 150.6809350530061
+        },
+        "receiver": {
+          "bytes": 515382444032,
+          "seconds": 60.000221252441406,
+          "gbps": 68.71740580603664,
+          "cpu_seconds": 12.77769639792957,
+          "cores": 0.21296082133046546,
+          "cpu_seconds_per_TiB": 27.259806631757833
+        },
+        "linux_host": {
+          "bytes": 515382444032,
+          "seconds": 60.000221252441406,
+          "gbps": 68.71740580603664,
+          "cpu_seconds": 83.44520341877796,
+          "cores": 1.3907482618721607,
+          "cpu_seconds_per_TiB": 178.021142364297,
+          "softirq_cpu_seconds": 25.20395618077623
+        },
+        "combined_cpu_seconds_per_TiB": 177.94074168476394,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "32855",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush",
+          "-b",
+          "17179869184"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "32855",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "name": "limited-3-fdt",
+      "result": {
+        "sender": {
+          "bytes": 513258481289,
+          "seconds": 59.72199988365173,
+          "gbps": 68.75301996435643,
+          "cpu_seconds": 26.968234427269977,
+          "cores": 0.4515628157095966,
+          "cpu_seconds_per_TiB": 57.771840922929265
+        },
+        "receiver": {
+          "bytes": 513254757540,
+          "seconds": 59.72199988365173,
+          "gbps": 68.75252115333105,
+          "cpu_seconds": 6.459892263723484,
+          "cores": 0.10816604059322218,
+          "cpu_seconds_per_TiB": 13.83859877341839
+        },
+        "combined_cpu_seconds_per_TiB": 71.61043969634765,
+        "linux_host": {
+          "bytes": 513254757540,
+          "seconds": 59.72199988365173,
+          "gbps": 68.75252115333105,
+          "cpu_seconds": 33.865310990133366,
+          "cores": 0.5670491787969015,
+          "cpu_seconds_per_TiB": 72.54740977047857,
+          "softirq_cpu_seconds": 8.894153125727144,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "config": {
+        "jar": "/work/fdt.jar",
+        "out": "/work/clean-rerun/limited-3-fdt",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "nbio",
+        "transport": "tcp",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "8G",
+        "random_payload": true,
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "external_profiler": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 272471086\nuser_usec 11849934\nsystem_usec 260621152\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/limited-3-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "43491",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/limited-3-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/limited-3-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "43491",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/limited-3-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "name": "limited-3-iperf",
+      "result": {
+        "sender": {
+          "bytes": 515371958272,
+          "seconds": 60.00032138824463,
+          "gbps": 68.7158930282627,
+          "cpu_seconds": 72.54260424704549,
+          "cores": 1.209036927946492,
+          "cpu_seconds_per_TiB": 154.7647977321326
+        },
+        "receiver": {
+          "bytes": 515386638336,
+          "seconds": 59.999850034713745,
+          "gbps": 68.71839020101763,
+          "cpu_seconds": 15.935783171797178,
+          "cores": 0.26559705003558026,
+          "cpu_seconds_per_TiB": 33.996959936095834
+        },
+        "linux_host": {
+          "bytes": 515386638336,
+          "seconds": 59.999850034713745,
+          "gbps": 68.71839020101763,
+          "cpu_seconds": 93.01983475980342,
+          "cores": 1.5503344542692274,
+          "cpu_seconds_per_TiB": 198.4459478080768,
+          "softirq_cpu_seconds": 30.409944919934674
+        },
+        "combined_cpu_seconds_per_TiB": 188.76175766822843,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "42443",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush",
+          "-b",
+          "17179869184"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "42443",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "name": "unlimited-1-fdt",
+      "result": {
+        "sender": {
+          "bytes": 6727167639552,
+          "seconds": 59.84500002861023,
+          "gbps": 899.27882180111,
+          "cpu_seconds": 197.29237818808042,
+          "cores": 3.296722835554523,
+          "cpu_seconds_per_TiB": 32.24615105679465
+        },
+        "receiver": {
+          "bytes": 6728178728960,
+          "seconds": 59.85199999809265,
+          "gbps": 899.3087922441238,
+          "cpu_seconds": 41.76272354381139,
+          "cores": 0.6977665499088129,
+          "cpu_seconds_per_TiB": 6.824818720461214
+        },
+        "combined_cpu_seconds_per_TiB": 39.07096977725587,
+        "linux_host": {
+          "bytes": 6728178728960,
+          "seconds": 59.85199999809265,
+          "gbps": 899.3087922441238,
+          "cpu_seconds": 239.1889182922323,
+          "cores": 3.9963396093673516,
+          "cpu_seconds_per_TiB": 39.0879920840219,
+          "softirq_cpu_seconds": 64.15549674439535,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "config": {
+        "jar": "/work/fdt.jar",
+        "out": "/work/clean-rerun/unlimited-1-fdt",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "nbio",
+        "transport": "tcp",
+        "warmup": 10,
+        "duration": 60,
+        "limit": null,
+        "random_payload": true,
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "external_profiler": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 418404426\nuser_usec 17612734\nsystem_usec 400791692\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/unlimited-1-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "49843",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/unlimited-1-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/unlimited-1-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "49843",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/unlimited-1-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "name": "unlimited-1-iperf",
+      "result": {
+        "sender": {
+          "bytes": 7510116270080,
+          "seconds": 60.00003790855408,
+          "gbps": 1001.3482033496247,
+          "cpu_seconds": 207.09188774591965,
+          "cores": 3.4515292817239205,
+          "cpu_seconds_per_TiB": 30.319096323697163
+        },
+        "receiver": {
+          "bytes": 7510118367232,
+          "seconds": 59.99994230270386,
+          "gbps": 1001.3500785508005,
+          "cpu_seconds": 32.87159264889852,
+          "cores": 0.5478604043160419,
+          "cpu_seconds_per_TiB": 4.812533780915773
+        },
+        "linux_host": {
+          "bytes": 7510118367232,
+          "seconds": 59.99994230270386,
+          "gbps": 1001.3500785508005,
+          "cpu_seconds": 240.0056617778464,
+          "cores": 4.000098209544957,
+          "cpu_seconds_per_TiB": 35.13779716285316,
+          "softirq_cpu_seconds": 66.87300804482584
+        },
+        "combined_cpu_seconds_per_TiB": 35.13163010461294,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "56833",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "56833",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "name": "unlimited-2-fdt",
+      "result": {
+        "sender": {
+          "bytes": 6436239179776,
+          "seconds": 59.85099983215332,
+          "gbps": 860.3016421213811,
+          "cpu_seconds": 198.30046186354878,
+          "cores": 3.3132355753398333,
+          "cpu_seconds_per_TiB": 33.87594176074596
+        },
+        "receiver": {
+          "bytes": 6414403304942,
+          "seconds": 59.632999897003174,
+          "gbps": 860.5172727879958,
+          "cpu_seconds": 40.65764735725974,
+          "cores": 0.6817977869213816,
+          "cpu_seconds_per_TiB": 6.969246226360794
+        },
+        "combined_cpu_seconds_per_TiB": 40.845187987106755,
+        "linux_host": {
+          "bytes": 6414403304942,
+          "seconds": 59.632999897003174,
+          "gbps": 860.5172727879958,
+          "cpu_seconds": 238.26364107664722,
+          "cores": 3.995499832109252,
+          "cpu_seconds_per_TiB": 40.84146745780429,
+          "softirq_cpu_seconds": 64.3240389053251,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "config": {
+        "jar": "/work/fdt.jar",
+        "out": "/work/clean-rerun/unlimited-2-fdt",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "nbio",
+        "transport": "tcp",
+        "warmup": 10,
+        "duration": 60,
+        "limit": null,
+        "random_payload": true,
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "external_profiler": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 1278537301\nuser_usec 30778184\nsystem_usec 1247759117\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/unlimited-2-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "53455",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/unlimited-2-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/unlimited-2-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "53455",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/unlimited-2-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "name": "unlimited-2-iperf",
+      "result": {
+        "sender": {
+          "bytes": 7352496422912,
+          "seconds": 59.999955892562866,
+          "gbps": 980.3335770549603,
+          "cpu_seconds": 207.03380364750637,
+          "cores": 3.4505659307187706,
+          "cpu_seconds_per_TiB": 30.960378810081743
+        },
+        "receiver": {
+          "bytes": 7352489082880,
+          "seconds": 59.999956369400024,
+          "gbps": 980.3325905923184,
+          "cpu_seconds": 32.928697395502006,
+          "cores": 0.5488120223416636,
+          "cpu_seconds_per_TiB": 4.924248817747296
+        },
+        "linux_host": {
+          "bytes": 7352489082880,
+          "seconds": 59.999956369400024,
+          "gbps": 980.3325905923184,
+          "cpu_seconds": 240.0395746658278,
+          "cores": 4.000662486952207,
+          "cpu_seconds_per_TiB": 35.89618433926351,
+          "softirq_cpu_seconds": 66.38590753147878
+        },
+        "combined_cpu_seconds_per_TiB": 35.88462762782904,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "55625",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "55625",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "name": "unlimited-3-fdt",
+      "result": {
+        "sender": {
+          "bytes": 6023669612544,
+          "seconds": 59.87000012397766,
+          "gbps": 804.8998964516852,
+          "cpu_seconds": 197.05256172178196,
+          "cores": 3.2913405931807125,
+          "cpu_seconds_per_TiB": 35.968370915456575
+        },
+        "receiver": {
+          "bytes": 6023278428001,
+          "seconds": 59.865999937057495,
+          "gbps": 804.9014043809593,
+          "cpu_seconds": 42.13869283433007,
+          "cores": 0.703883554582472,
+          "cpu_seconds_per_TiB": 7.692153584539465
+        },
+        "combined_cpu_seconds_per_TiB": 43.66052449999604,
+        "linux_host": {
+          "bytes": 6023278428001,
+          "seconds": 59.865999937057495,
+          "gbps": 804.9014043809593,
+          "cpu_seconds": 239.18577561203892,
+          "cores": 3.995352551757532,
+          "cpu_seconds_per_TiB": 43.6618603353088,
+          "softirq_cpu_seconds": 65.0753752375565,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "config": {
+        "jar": "/work/fdt.jar",
+        "out": "/work/clean-rerun/unlimited-3-fdt",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "nbio",
+        "transport": "tcp",
+        "warmup": 10,
+        "duration": 60,
+        "limit": null,
+        "random_payload": true,
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "external_profiler": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 1562702329\nuser_usec 38741945\nsystem_usec 1523960384\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/unlimited-3-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "39793",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/unlimited-3-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/clean-rerun/unlimited-3-fdt",
+          "-jar",
+          "/work/fdt.jar",
+          "-noupdates",
+          "-p",
+          "39793",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/clean-rerun/unlimited-3-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "name": "unlimited-3-iperf",
+      "result": {
+        "sender": {
+          "bytes": 6904878202880,
+          "seconds": 60.000123500823975,
+          "gbps": 920.6485320364617,
+          "cpu_seconds": 207.14082761862542,
+          "cores": 3.452340020863137,
+          "cpu_seconds_per_TiB": 32.98447008939671
+        },
+        "receiver": {
+          "bytes": 6904877154304,
+          "seconds": 60.000104904174805,
+          "gbps": 920.6486775757032,
+          "cpu_seconds": 32.82989014424718,
+          "cores": 0.5471638790745327,
+          "cpu_seconds_per_TiB": 5.2277318112326325
+        },
+        "linux_host": {
+          "bytes": 6904877154304,
+          "seconds": 60.000104904174805,
+          "gbps": 920.6486775757032,
+          "cpu_seconds": 240.1035159268522,
+          "cores": 4.001718268831657,
+          "cpu_seconds_per_TiB": 38.233353285209084,
+          "softirq_cpu_seconds": 67.61264527819117
+        },
+        "combined_cpu_seconds_per_TiB": 38.21220190062934,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "36611",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "36611",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    }
+  ],
+  "excluded_runs": [
+    {
+      "directory": "interfered-invalid",
+      "reason": "User-reported concurrent FDT load; all preliminary results excluded"
+    }
+  ]
+}

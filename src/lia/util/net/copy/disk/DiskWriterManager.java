@@ -56,7 +56,7 @@ public class DiskWriterManager extends GenericDiskManager {
         //how many writers per partition
         writersPerPartionCount = config.getWritersCount();
 
-        if (writersPerPartionCount < 0) {
+        if (writersPerPartionCount <= 0) {
             writersPerPartionCount = 1;
         }
 
@@ -108,7 +108,6 @@ public class DiskWriterManager extends GenericDiskManager {
                 if (dwt != null) {
                     dwt.stopIt();
                 }
-                return;
             }
         }
 

@@ -1,0 +1,2859 @@
+{
+  "environment": {
+    "acceptance": {
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "jar_sha256": "0dffb9d89274391d1b06fef66f97d3aa386a62359536d6e2078f0a5987026d52",
+      "warmup": 10,
+      "duration": 60,
+      "trials": 3,
+      "streams": 4,
+      "block_bytes": 1048576,
+      "limited_aggregate_bytes_per_second": 8589934592,
+      "socket_buffers": "OS defaults/autotuning",
+      "profiled": false,
+      "cgroup": {
+        "cpu.max": "max 100000\n",
+        "cpuset.cpus.effective": "0-3\n"
+      },
+      "baseline_jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c"
+    },
+    "acceptance-reversed": {
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "jar_sha256": "0dffb9d89274391d1b06fef66f97d3aa386a62359536d6e2078f0a5987026d52",
+      "warmup": 10,
+      "duration": 60,
+      "trials": 3,
+      "streams": 4,
+      "block_bytes": 1048576,
+      "limited_aggregate_bytes_per_second": 8589934592,
+      "socket_buffers": "OS defaults/autotuning",
+      "profiled": false,
+      "load": "unlimited",
+      "swap_fdt_order": true,
+      "cgroup": {
+        "cpu.max": "max 100000\n",
+        "cpuset.cpus.effective": "0-3\n"
+      },
+      "baseline_jar_sha256": "2de2c70530e8b81fdf27f34c413ee2585713b10e34491fb9cc020eead00a552c"
+    }
+  },
+  "image_id": "sha256:729a076f23f455daa64b4df899053c3ed200fe4e99cc3d1e8248de3c3a150365",
+  "summary": {
+    "unlimited": {
+      "baseline": {
+        "count": 6,
+        "gbps": {
+          "mean": 849.1648152455898,
+          "median": 829.9886177436285,
+          "minimum": 722.5200959792772,
+          "maximum": 969.2634492195785,
+          "values": [
+            969.2634492195785,
+            831.9067979847362,
+            722.5200959792772,
+            966.4571735140146,
+            828.070437502521,
+            776.7709372734112
+          ]
+        },
+        "sender_cpu": {
+          "mean": 34.6661075337203,
+          "median": 35.18214751246984,
+          "minimum": 30.19325891824599,
+          "maximum": 39.47085754569242,
+          "values": [
+            30.19325891824599,
+            35.6077797391773,
+            39.47085754569242,
+            30.75858159552561,
+            34.75651528576238,
+            37.2096521179181
+          ]
+        },
+        "receiver_cpu": {
+          "mean": 7.1390434911076515,
+          "median": 7.1449441841231955,
+          "minimum": 5.62265559307219,
+          "maximum": 8.844699743965505,
+          "values": [
+            6.076571482861502,
+            6.654671381654262,
+            8.844699743965505,
+            5.62265559307219,
+            7.6352169865921296,
+            8.00044575850032
+          ]
+        },
+        "combined_cpu": {
+          "mean": 41.80515102482795,
+          "median": 42.32709169659304,
+          "minimum": 36.26983040110749,
+          "maximum": 48.315557289657924,
+          "values": [
+            36.26983040110749,
+            42.262451120831564,
+            48.315557289657924,
+            36.3812371885978,
+            42.39173227235451,
+            45.210097876418416
+          ]
+        },
+        "vm_cpu": {
+          "mean": 41.82124795099071,
+          "median": 42.349564787066996,
+          "minimum": 36.28337006690166,
+          "maximum": 48.32000046259507,
+          "values": [
+            36.28337006690166,
+            42.29519903288233,
+            48.32000046259507,
+            36.397109183823694,
+            42.40393054125167,
+            45.22787841848985
+          ]
+        }
+      },
+      "fdt": {
+        "count": 6,
+        "gbps": {
+          "mean": 883.2301273065804,
+          "median": 894.1516347402912,
+          "minimum": 782.5309848656822,
+          "maximum": 978.9791170436795,
+          "values": [
+            978.9791170436795,
+            942.9752273915896,
+            782.5309848656822,
+            911.3439270718236,
+            876.959342408759,
+            806.5921650579483
+          ]
+        },
+        "sender_cpu": {
+          "mean": 33.4785241222206,
+          "median": 32.79721239226592,
+          "minimum": 30.425228679652733,
+          "maximum": 37.20172829560362,
+          "values": [
+            30.425228679652733,
+            31.5193620471671,
+            37.20172829560362,
+            31.722285704160097,
+            33.87213908037174,
+            36.13040092636832
+          ]
+        },
+        "receiver_cpu": {
+          "mean": 6.582943644927216,
+          "median": 6.534707866192817,
+          "minimum": 5.504872190068474,
+          "maximum": 7.685493062002066,
+          "values": [
+            5.504872190068474,
+            5.786585298379374,
+            7.685493062002066,
+            6.8287661518335545,
+            6.24064958055208,
+            7.451295586727747
+          ]
+        },
+        "combined_cpu": {
+          "mean": 40.06146776714782,
+          "median": 39.33192025845874,
+          "minimum": 35.93010086972121,
+          "maximum": 44.88722135760569,
+          "values": [
+            35.93010086972121,
+            37.30594734554647,
+            44.88722135760569,
+            38.55105185599365,
+            40.11278866092382,
+            43.58169651309606
+          ]
+        },
+        "vm_cpu": {
+          "mean": 40.076426683867155,
+          "median": 39.344397358109276,
+          "minimum": 35.94550862922069,
+          "maximum": 44.91498060086423,
+          "values": [
+            35.94550862922069,
+            37.3129990103893,
+            44.91498060086423,
+            38.56986644064921,
+            40.11892827556935,
+            43.59627714651014
+          ]
+        }
+      },
+      "iperf": {
+        "count": 6,
+        "gbps": {
+          "mean": 926.4650250919904,
+          "median": 915.7831197585651,
+          "minimum": 858.4001080064595,
+          "maximum": 995.2290726596821,
+          "values": [
+            995.2290726596821,
+            886.8416223572441,
+            858.4001080064595,
+            986.7531080114263,
+            925.465174131033,
+            906.1010653860974
+          ]
+        },
+        "sender_cpu": {
+          "mean": 32.84914029594022,
+          "median": 33.171673931173544,
+          "minimum": 30.545662739689206,
+          "maximum": 35.28399293890356,
+          "values": [
+            30.545662739689206,
+            34.13010126848672,
+            35.28399293890356,
+            30.791736966214724,
+            32.83520889477701,
+            33.50813896757008
+          ]
+        },
+        "receiver_cpu": {
+          "mean": 5.228989518747271,
+          "median": 5.245851945855992,
+          "minimum": 4.803659010558431,
+          "maximum": 5.691104909695142,
+          "values": [
+            4.803659010558431,
+            5.530967866329825,
+            5.691104909695142,
+            4.856501434188247,
+            5.174884589140899,
+            5.316819302571084
+          ]
+        },
+        "combined_cpu": {
+          "mean": 38.078129814687486,
+          "median": 38.41752587702954,
+          "minimum": 35.34932175024764,
+          "maximum": 40.9750978485987,
+          "values": [
+            35.34932175024764,
+            39.66106913481654,
+            40.9750978485987,
+            35.648238400402974,
+            38.01009348391791,
+            38.82495827014117
+          ]
+        },
+        "vm_cpu": {
+          "mean": 38.10265739000251,
+          "median": 38.450742631914004,
+          "minimum": 35.36385220135187,
+          "maximum": 40.994663589516385,
+          "values": [
+            35.36385220135187,
+            39.68399047177799,
+            40.994663589516385,
+            35.67195281354081,
+            38.05553497173089,
+            38.845950292097115
+          ]
+        }
+      }
+    },
+    "limited": {
+      "baseline": {
+        "count": 3,
+        "gbps": {
+          "mean": 68.69277989459145,
+          "median": 68.68595289537994,
+          "minimum": 68.67034045600893,
+          "maximum": 68.72204633238549,
+          "values": [
+            68.68595289537994,
+            68.72204633238549,
+            68.67034045600893
+          ]
+        },
+        "sender_cpu": {
+          "mean": 60.24959233272575,
+          "median": 59.652408245687596,
+          "minimum": 59.03386908126054,
+          "maximum": 62.0624996712291,
+          "values": [
+            59.652408245687596,
+            62.0624996712291,
+            59.03386908126054
+          ]
+        },
+        "receiver_cpu": {
+          "mean": 13.920998388740264,
+          "median": 13.660254482715189,
+          "minimum": 12.731159192580838,
+          "maximum": 15.371581490924765,
+          "values": [
+            13.660254482715189,
+            15.371581490924765,
+            12.731159192580838
+          ]
+        },
+        "combined_cpu": {
+          "mean": 74.17059072146601,
+          "median": 73.31266272840278,
+          "minimum": 71.76502827384138,
+          "maximum": 77.43408116215386,
+          "values": [
+            73.31266272840278,
+            77.43408116215386,
+            71.76502827384138
+          ]
+        },
+        "vm_cpu": {
+          "mean": 75.19214438076894,
+          "median": 74.42889644642258,
+          "minimum": 72.53888580752322,
+          "maximum": 78.608650888361,
+          "values": [
+            74.42889644642258,
+            78.608650888361,
+            72.53888580752322
+          ]
+        }
+      },
+      "fdt": {
+        "count": 3,
+        "gbps": {
+          "mean": 68.78773162136592,
+          "median": 68.77333993651855,
+          "minimum": 68.71454770060245,
+          "maximum": 68.87530722697674,
+          "values": [
+            68.77333993651855,
+            68.87530722697674,
+            68.71454770060245
+          ]
+        },
+        "sender_cpu": {
+          "mean": 60.09566919463853,
+          "median": 59.447986833148256,
+          "minimum": 58.70854683504642,
+          "maximum": 62.13047391572091,
+          "values": [
+            58.70854683504642,
+            59.447986833148256,
+            62.13047391572091
+          ]
+        },
+        "receiver_cpu": {
+          "mean": 13.841337969793857,
+          "median": 13.545269147051124,
+          "minimum": 12.77717986434478,
+          "maximum": 15.201564897985667,
+          "values": [
+            12.77717986434478,
+            13.545269147051124,
+            15.201564897985667
+          ]
+        },
+        "combined_cpu": {
+          "mean": 73.93700716443239,
+          "median": 72.99325598019938,
+          "minimum": 71.4857266993912,
+          "maximum": 77.33203881370657,
+          "values": [
+            71.4857266993912,
+            72.99325598019938,
+            77.33203881370657
+          ]
+        },
+        "vm_cpu": {
+          "mean": 74.84020155007705,
+          "median": 73.75156046006136,
+          "minimum": 72.56826525308978,
+          "maximum": 78.20077893708005,
+          "values": [
+            72.56826525308978,
+            73.75156046006136,
+            78.20077893708005
+          ]
+        }
+      },
+      "iperf": {
+        "count": 3,
+        "gbps": {
+          "mean": 68.71863932934403,
+          "median": 68.71875065201897,
+          "minimum": 68.71828725156888,
+          "maximum": 68.71888008444425,
+          "values": [
+            68.71888008444425,
+            68.71875065201897,
+            68.71828725156888
+          ]
+        },
+        "sender_cpu": {
+          "mean": 151.19393323400865,
+          "median": 150.86079566714503,
+          "minimum": 150.79439553536014,
+          "maximum": 151.92660849952077,
+          "values": [
+            150.79439553536014,
+            151.92660849952077,
+            150.86079566714503
+          ]
+        },
+        "receiver_cpu": {
+          "mean": 32.85944036179678,
+          "median": 32.88045337233528,
+          "minimum": 32.73328342924176,
+          "maximum": 32.9645842838133,
+          "values": [
+            32.73328342924176,
+            32.9645842838133,
+            32.88045337233528
+          ]
+        },
+        "combined_cpu": {
+          "mean": 184.05337359580543,
+          "median": 183.7412490394803,
+          "minimum": 183.5276789646019,
+          "maximum": 184.89119278333408,
+          "values": [
+            183.5276789646019,
+            184.89119278333408,
+            183.7412490394803
+          ]
+        },
+        "vm_cpu": {
+          "mean": 194.6541578709937,
+          "median": 195.05050697307723,
+          "minimum": 192.75639422169215,
+          "maximum": 196.1555724182118,
+          "values": [
+            192.75639422169215,
+            196.1555724182118,
+            195.05050697307723
+          ]
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "series": "acceptance",
+      "name": "limited-1-baseline",
+      "load": "limited",
+      "trial": 1,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 513933312000,
+          "seconds": 59.85899996757507,
+          "gbps": 68.68585339259148,
+          "cpu_seconds": 27.88270625249637,
+          "cores": 0.4658064162047496,
+          "cpu_seconds_per_TiB": 59.652408245687596
+        },
+        "receiver": {
+          "bytes": 513942641639,
+          "seconds": 59.859999895095825,
+          "gbps": 68.68595289537994,
+          "cpu_seconds": 6.385186929317238,
+          "cores": 0.1066686759189313,
+          "cpu_seconds_per_TiB": 13.660254482715189
+        },
+        "combined_cpu_seconds_per_TiB": 73.31266272840278,
+        "linux_host": {
+          "bytes": 513942641639,
+          "seconds": 59.859999895095825,
+          "gbps": 68.68595289537994,
+          "cpu_seconds": 34.790158364512536,
+          "cores": 0.5811920886315071,
+          "cpu_seconds_per_TiB": 74.42889644642258,
+          "softirq_cpu_seconds": 9.195854966617844,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-1-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "40011",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-1-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-1-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "40011",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-1-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "limited-1-fdt",
+      "load": "limited",
+      "trial": 1,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 513480327168,
+          "seconds": 59.730000019073486,
+          "gbps": 68.77352446061023,
+          "cpu_seconds": 27.417339730543507,
+          "cores": 0.45902125768940855,
+          "cpu_seconds_per_TiB": 58.70854683504642
+        },
+        "receiver": {
+          "bytes": 513478949465,
+          "seconds": 59.730000019073486,
+          "gbps": 68.77333993651855,
+          "cpu_seconds": 5.967024566297467,
+          "cores": 0.09989995922303745,
+          "cpu_seconds_per_TiB": 12.77717986434478
+        },
+        "combined_cpu_seconds_per_TiB": 71.4857266993912,
+        "linux_host": {
+          "bytes": 513478949465,
+          "seconds": 59.730000019073486,
+          "gbps": 68.77333993651855,
+          "cpu_seconds": 33.88984314974914,
+          "cores": 0.5673839467424603,
+          "cpu_seconds_per_TiB": 72.56826525308978,
+          "softirq_cpu_seconds": 8.9269563554667,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-1-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "49511",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-1-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-1-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "49511",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-1-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "limited-1-iperf",
+      "load": "limited",
+      "trial": 1,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 515348889600,
+          "seconds": 59.99994492530823,
+          "gbps": 68.7132483526829,
+          "cpu_seconds": 70.67840151380646,
+          "cores": 1.177974439839761,
+          "cpu_seconds_per_TiB": 150.79439553536014
+        },
+        "receiver": {
+          "bytes": 515390832640,
+          "seconds": 59.99991059303284,
+          "gbps": 68.71888008444425,
+          "cpu_seconds": 15.343570522998585,
+          "cores": 0.2557265564455737,
+          "cpu_seconds_per_TiB": 32.73328342924176
+        },
+        "linux_host": {
+          "bytes": 515390832640,
+          "seconds": 59.99991059303284,
+          "gbps": 68.71888008444425,
+          "cpu_seconds": 90.35364065730573,
+          "cores": 1.5058962549153792,
+          "cpu_seconds_per_TiB": 192.75639422169215,
+          "softirq_cpu_seconds": 29.15662737350658
+        },
+        "combined_cpu_seconds_per_TiB": 183.5276789646019,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "60043",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush",
+          "-b",
+          "17179869184"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "60043",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "limited-2-baseline",
+      "load": "limited",
+      "trial": 2,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 512893124608,
+          "seconds": 59.73799991607666,
+          "gbps": 68.68567750223194,
+          "cpu_seconds": 28.950516368567754,
+          "cores": 0.48462480178846107,
+          "cpu_seconds_per_TiB": 62.0624996712291
+        },
+        "receiver": {
+          "bytes": 512881221379,
+          "seconds": 59.704999923706055,
+          "gbps": 68.72204633238549,
+          "cpu_seconds": 7.170270227645527,
+          "cores": 0.12009497088699515,
+          "cpu_seconds_per_TiB": 15.371581490924765
+        },
+        "combined_cpu_seconds_per_TiB": 77.43408116215386,
+        "linux_host": {
+          "bytes": 512881221379,
+          "seconds": 59.704999923706055,
+          "gbps": 68.72204633238549,
+          "cpu_seconds": 36.66800774097101,
+          "cores": 0.614153048954479,
+          "cpu_seconds_per_TiB": 78.608650888361,
+          "softirq_cpu_seconds": 9.735937445002492,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-2-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "49393",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-2-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-2-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "49393",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-2-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "limited-2-fdt",
+      "load": "limited",
+      "trial": 2,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 513950089216,
+          "seconds": 59.86699986457825,
+          "gbps": 68.67891698312292,
+          "cpu_seconds": 27.788062776933785,
+          "cores": 0.46416327592482653,
+          "cpu_seconds_per_TiB": 59.447986833148256
+        },
+        "receiver": {
+          "bytes": 513956152171,
+          "seconds": 59.69700002670288,
+          "gbps": 68.87530722697674,
+          "cpu_seconds": 6.331605992217154,
+          "cores": 0.10606238151640758,
+          "cpu_seconds_per_TiB": 13.545269147051124
+        },
+        "combined_cpu_seconds_per_TiB": 72.99325598019938,
+        "linux_host": {
+          "bytes": 513956152171,
+          "seconds": 59.69700002670288,
+          "gbps": 68.87530722697674,
+          "cpu_seconds": 34.47445872612661,
+          "cores": 0.5774906395749527,
+          "cpu_seconds_per_TiB": 73.75156046006136,
+          "softirq_cpu_seconds": 9.233837753367425,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-2-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "35843",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-2-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-2-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "35843",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-2-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "limited-2-iperf",
+      "load": "limited",
+      "trial": 2,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 515362521088,
+          "seconds": 60.00002408027649,
+          "gbps": 68.71497523380663,
+          "cpu_seconds": 71.21096130200621,
+          "cores": 1.186848878705951,
+          "cpu_seconds_per_TiB": 151.92660849952077
+        },
+        "receiver": {
+          "bytes": 515390832640,
+          "seconds": 60.00002360343933,
+          "gbps": 68.71875065201897,
+          "cpu_seconds": 15.451991695650573,
+          "cores": 0.25753309361639704,
+          "cpu_seconds_per_TiB": 32.9645842838133
+        },
+        "linux_host": {
+          "bytes": 515390832640,
+          "seconds": 60.00002360343933,
+          "gbps": 68.71875065201897,
+          "cpu_seconds": 91.9469892283796,
+          "cores": 1.5324492176217912,
+          "cpu_seconds_per_TiB": 196.1555724182118,
+          "softirq_cpu_seconds": 29.394605423093708
+        },
+        "combined_cpu_seconds_per_TiB": 184.89119278333408,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "57005",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush",
+          "-b",
+          "17179869184"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "57005",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "limited-3-baseline",
+      "load": "limited",
+      "trial": 3,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 513087111168,
+          "seconds": 59.77300000190735,
+          "gbps": 68.67142169897812,
+          "cpu_seconds": 27.548155547241446,
+          "cores": 0.4608795868763888,
+          "cpu_seconds_per_TiB": 59.03386908126054
+        },
+        "receiver": {
+          "bytes": 513079032526,
+          "seconds": 59.77300000190735,
+          "gbps": 68.67034045600893,
+          "cpu_seconds": 5.940902011810857,
+          "cores": 0.09939106304888969,
+          "cpu_seconds_per_TiB": 12.731159192580838
+        },
+        "combined_cpu_seconds_per_TiB": 71.76502827384138,
+        "linux_host": {
+          "bytes": 513079032526,
+          "seconds": 59.77300000190735,
+          "gbps": 68.67034045600893,
+          "cpu_seconds": 33.84973874802927,
+          "cores": 0.5663048323983927,
+          "cpu_seconds_per_TiB": 72.53888580752322,
+          "softirq_cpu_seconds": 8.942945578739,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-3-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "37173",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-3-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-3-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "37173",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-3-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "limited-3-fdt",
+      "load": "limited",
+      "trial": 3,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 512794558464,
+          "seconds": 59.842000007629395,
+          "gbps": 68.55313103153273,
+          "cpu_seconds": 28.976654847402802,
+          "cores": 0.48421935837218844,
+          "cpu_seconds_per_TiB": 62.13047391572091
+        },
+        "receiver": {
+          "bytes": 512799492065,
+          "seconds": 59.7020001411438,
+          "gbps": 68.71454770060245,
+          "cpu_seconds": 7.089833851096213,
+          "cores": 0.11875370731859675,
+          "cpu_seconds_per_TiB": 15.201564897985667
+        },
+        "combined_cpu_seconds_per_TiB": 77.33203881370657,
+        "linux_host": {
+          "bytes": 512799492065,
+          "seconds": 59.7020001411438,
+          "gbps": 68.71454770060245,
+          "cpu_seconds": 36.471937817643266,
+          "cores": 0.6108997643532638,
+          "cpu_seconds_per_TiB": 78.20077893708005,
+          "softirq_cpu_seconds": 9.944695424987003,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-3-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "46869",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-3-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb",
+          "-limit",
+          "8G"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/limited-3-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "46869",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/limited-3-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "limited-3-iperf",
+      "load": "limited",
+      "trial": 3,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 515377201152,
+          "seconds": 60.00030970573425,
+          "gbps": 68.71660545482086,
+          "cpu_seconds": 70.71340827178298,
+          "cores": 1.178550721131109,
+          "cpu_seconds_per_TiB": 150.86079566714503
+        },
+        "receiver": {
+          "bytes": 515384541184,
+          "seconds": 59.999695777893066,
+          "gbps": 68.71828725156888,
+          "cpu_seconds": 15.412367588599341,
+          "cores": 0.256874095589632,
+          "cpu_seconds_per_TiB": 32.88045337233528
+        },
+        "linux_host": {
+          "bytes": 515384541184,
+          "seconds": 59.999695777893066,
+          "gbps": 68.71828725156888,
+          "cpu_seconds": 91.42787898238203,
+          "cores": 1.523805709296091,
+          "cpu_seconds_per_TiB": 195.05050697307723,
+          "softirq_cpu_seconds": 29.554238538798927
+        },
+        "combined_cpu_seconds_per_TiB": 183.7412490394803,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "39071",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush",
+          "-b",
+          "17179869184"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "39071",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-1-baseline",
+      "load": "unlimited",
+      "trial": 1,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 7253300084736,
+          "seconds": 59.86400008201599,
+          "gbps": 969.3037651742214,
+          "cpu_seconds": 199.18003769832433,
+          "cores": 3.327208964075905,
+          "cpu_seconds_per_TiB": 30.19325891824599
+        },
+        "receiver": {
+          "bytes": 7250938691584,
+          "seconds": 59.84699988365173,
+          "gbps": 969.2634492195785,
+          "cpu_seconds": 40.073107154290874,
+          "cores": 0.6695925816197439,
+          "cpu_seconds_per_TiB": 6.076571482861502
+        },
+        "combined_cpu_seconds_per_TiB": 36.26983040110749,
+        "linux_host": {
+          "bytes": 7250938691584,
+          "seconds": 59.84699988365173,
+          "gbps": 969.2634492195785,
+          "cpu_seconds": 239.27758946152426,
+          "cores": 3.9981551276873137,
+          "cpu_seconds_per_TiB": 36.28337006690166,
+          "softirq_cpu_seconds": 64.14838512088409,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-1-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "51491",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-1-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-1-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "51491",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-1-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-1-fdt",
+      "load": "unlimited",
+      "trial": 1,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 7323663728640,
+          "seconds": 59.84599995613098,
+          "gbps": 979.0012677884541,
+          "cpu_seconds": 202.6573781374738,
+          "cores": 3.386314512014639,
+          "cpu_seconds_per_TiB": 30.425228679652733
+        },
+        "receiver": {
+          "bytes": 7323498053632,
+          "seconds": 59.84600019454956,
+          "gbps": 978.9791170436795,
+          "cpu_seconds": 36.6662068422187,
+          "cores": 0.6126759804000744,
+          "cpu_seconds_per_TiB": 5.504872190068474
+        },
+        "combined_cpu_seconds_per_TiB": 35.93010086972121,
+        "linux_host": {
+          "bytes": 7323498053632,
+          "seconds": 59.84600019454956,
+          "gbps": 978.9791170436795,
+          "cpu_seconds": 239.42162668655328,
+          "cores": 4.000628712165103,
+          "cpu_seconds_per_TiB": 35.94550862922069,
+          "softirq_cpu_seconds": 63.32057748377383,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-1-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "43537",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-1-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-1-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "43537",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-1-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-1-iperf",
+      "load": "unlimited",
+      "trial": 1,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 7464190738432,
+          "seconds": 59.99977898597717,
+          "gbps": 995.2290977840423,
+          "cpu_seconds": 207.36356684288293,
+          "cores": 3.4560721780549697,
+          "cpu_seconds_per_TiB": 30.545662739689206
+        },
+        "receiver": {
+          "bytes": 7464189689856,
+          "seconds": 59.99977207183838,
+          "gbps": 995.2290726596821,
+          "cpu_seconds": 32.61031639357872,
+          "cores": 0.5435073379034513,
+          "cpu_seconds_per_TiB": 4.803659010558431
+        },
+        "linux_host": {
+          "bytes": 7464189689856,
+          "seconds": 59.99977207183838,
+          "gbps": 995.2290726596821,
+          "cpu_seconds": 240.07249612161286,
+          "cores": 4.001223468552038,
+          "cpu_seconds_per_TiB": 35.36385220135187,
+          "softirq_cpu_seconds": 66.99352159402451
+        },
+        "combined_cpu_seconds_per_TiB": 35.34932175024764,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "50745",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "50745",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-2-baseline",
+      "load": "unlimited",
+      "trial": 2,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 6228162904064,
+          "seconds": 59.882999897003174,
+          "gbps": 832.0442081761087,
+          "cpu_seconds": 201.6995975897096,
+          "cores": 3.368228010230389,
+          "cpu_seconds_per_TiB": 35.6077797391773
+        },
+        "receiver": {
+          "bytes": 6200929288192,
+          "seconds": 59.63100004196167,
+          "gbps": 831.9067979847362,
+          "cpu_seconds": 37.53043226769754,
+          "cores": 0.6293778779709848,
+          "cpu_seconds_per_TiB": 6.654671381654262
+        },
+        "combined_cpu_seconds_per_TiB": 42.262451120831564,
+        "linux_host": {
+          "bytes": 6200929288192,
+          "seconds": 59.63100004196167,
+          "gbps": 831.9067979847362,
+          "cpu_seconds": 238.53275564116302,
+          "cores": 4.000146827544569,
+          "cpu_seconds_per_TiB": 42.29519903288233,
+          "softirq_cpu_seconds": 64.81891646670192,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-2-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "58315",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-2-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-2-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "58315",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-2-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-2-fdt",
+      "load": "unlimited",
+      "trial": 2,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 7055617294336,
+          "seconds": 59.85800004005432,
+          "gbps": 942.9806929218743,
+          "cpu_seconds": 202.26121338640036,
+          "cores": 3.3790172282912243,
+          "cpu_seconds_per_TiB": 31.5193620471671
+        },
+        "receiver": {
+          "bytes": 7055576399872,
+          "seconds": 59.85800004005432,
+          "gbps": 942.9752273915896,
+          "cpu_seconds": 37.13257198532282,
+          "cores": 0.6203443476306483,
+          "cpu_seconds_per_TiB": 5.786585298379374
+        },
+        "combined_cpu_seconds_per_TiB": 37.30594734554647,
+        "linux_host": {
+          "bytes": 7055576399872,
+          "seconds": 59.85800004005432,
+          "gbps": 942.9752273915896,
+          "cpu_seconds": 239.43786366194217,
+          "cores": 4.000097956859918,
+          "cpu_seconds_per_TiB": 37.3129990103893,
+          "softirq_cpu_seconds": 63.73007385298706,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-2-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "55627",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-2-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-2-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "55627",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-2-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-2-iperf",
+      "load": "unlimited",
+      "trial": 2,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 6651303165952,
+          "seconds": 59.999802589416504,
+          "gbps": 886.8433399979536,
+          "cpu_seconds": 206.46407449143962,
+          "cores": 3.441079229948304,
+          "cpu_seconds_per_TiB": 34.13010126848672
+        },
+        "receiver": {
+          "bytes": 6651291631616,
+          "seconds": 59.99981474876404,
+          "gbps": 886.8416223572441,
+          "cpu_seconds": 33.45856410674657,
+          "cores": 0.5576444568511905,
+          "cpu_seconds_per_TiB": 5.530967866329825
+        },
+        "linux_host": {
+          "bytes": 6651291631616,
+          "seconds": 59.99981474876404,
+          "gbps": 886.8416223572441,
+          "cpu_seconds": 240.06093893519028,
+          "cores": 4.001028002176214,
+          "cpu_seconds_per_TiB": 39.68399047177799,
+          "softirq_cpu_seconds": 67.13947677896931
+        },
+        "combined_cpu_seconds_per_TiB": 39.66106913481654,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "43615",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "43615",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-3-baseline",
+      "load": "unlimited",
+      "trial": 3,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 5409853145088,
+          "seconds": 59.88100004196167,
+          "gbps": 722.7472007878346,
+          "cpu_seconds": 194.20580686790757,
+          "cores": 3.2431957838349,
+          "cpu_seconds_per_TiB": 39.47085754569242
+        },
+        "receiver": {
+          "bytes": 5386567941932,
+          "seconds": 59.64199995994568,
+          "gbps": 722.5200959792772,
+          "cpu_seconds": 43.330670538906595,
+          "cores": 0.7265127019215749,
+          "cpu_seconds_per_TiB": 8.844699743965505
+        },
+        "combined_cpu_seconds_per_TiB": 48.315557289657924,
+        "linux_host": {
+          "bytes": 5386567941932,
+          "seconds": 59.64199995994568,
+          "gbps": 722.5200959792772,
+          "cpu_seconds": 236.72234005603423,
+          "cores": 3.969054361272459,
+          "cpu_seconds_per_TiB": 48.32000046259507,
+          "softirq_cpu_seconds": 65.4257687979457,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-3-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "51815",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-3-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-3-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "51815",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-3-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-3-fdt",
+      "load": "unlimited",
+      "trial": 3,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 5854316199936,
+          "seconds": 59.85099983215332,
+          "gbps": 782.5187504107062,
+          "cpu_seconds": 198.07947012538514,
+          "cores": 3.309543210320312,
+          "cpu_seconds_per_TiB": 37.20172829560362
+        },
+        "receiver": {
+          "bytes": 5855972818944,
+          "seconds": 59.867000102996826,
+          "gbps": 782.5309848656822,
+          "cpu_seconds": 40.93275353740572,
+          "cores": 0.6837281551937443,
+          "cpu_seconds_per_TiB": 7.685493062002066
+        },
+        "combined_cpu_seconds_per_TiB": 44.88722135760569,
+        "linux_host": {
+          "bytes": 5855972818944,
+          "seconds": 59.867000102996826,
+          "gbps": 782.5309848656822,
+          "cpu_seconds": 239.21612006420946,
+          "cores": 3.9957926679582325,
+          "cpu_seconds_per_TiB": 44.91498060086423,
+          "softirq_cpu_seconds": 65.28150356596461,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-3-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "38337",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-3-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance/unlimited-3-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "38337",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance/unlimited-3-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance",
+      "name": "unlimited-3-iperf",
+      "load": "unlimited",
+      "trial": 3,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 6438027001856,
+          "seconds": 60.000086307525635,
+          "gbps": 858.4023654710641,
+          "cpu_seconds": 206.6001791481154,
+          "cores": 3.4433313660450873,
+          "cpu_seconds_per_TiB": 35.28399293890356
+        },
+        "receiver": {
+          "bytes": 6438011273216,
+          "seconds": 60.00009751319885,
+          "gbps": 858.4001080064595,
+          "cpu_seconds": 33.323337962130836,
+          "cores": 0.5553880634077362,
+          "cpu_seconds_per_TiB": 5.691104909695142
+        },
+        "linux_host": {
+          "bytes": 6438011273216,
+          "seconds": 60.00009751319885,
+          "gbps": 858.4001080064595,
+          "cpu_seconds": 240.03757637820308,
+          "cores": 4.000619771082864,
+          "cpu_seconds_per_TiB": 40.994663589516385,
+          "softirq_cpu_seconds": 67.33340597751203
+        },
+        "combined_cpu_seconds_per_TiB": 40.9750978485987,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "47549",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "47549",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-1-baseline",
+      "load": "unlimited",
+      "trial": 1,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 7230724243456,
+          "seconds": 59.85199999809265,
+          "gbps": 966.4805511844453,
+          "cpu_seconds": 202.2778259170869,
+          "cores": 3.379633528094851,
+          "cpu_seconds_per_TiB": 30.75858159552561
+        },
+        "receiver": {
+          "bytes": 7230428545024,
+          "seconds": 59.8510000705719,
+          "gbps": 966.4571735140146,
+          "cpu_seconds": 36.97478814409625,
+          "cores": 0.6177806235568044,
+          "cpu_seconds_per_TiB": 5.62265559307219
+        },
+        "combined_cpu_seconds_per_TiB": 36.3812371885978,
+        "linux_host": {
+          "bytes": 7230428545024,
+          "seconds": 59.8510000705719,
+          "gbps": 966.4571735140146,
+          "cpu_seconds": 239.34871678563832,
+          "cores": 3.9990763145714507,
+          "cpu_seconds_per_TiB": 36.397109183823694,
+          "softirq_cpu_seconds": 63.07574124837993,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-1-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "36289",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-1-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-1-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "36289",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-1-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-1-fdt",
+      "load": "unlimited",
+      "trial": 1,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 6819979198464,
+          "seconds": 59.865999937057495,
+          "gbps": 911.3659446944117,
+          "cpu_seconds": 196.7649301424024,
+          "cores": 3.286755927392494,
+          "cpu_seconds_per_TiB": 31.722285704160097
+        },
+        "receiver": {
+          "bytes": 6819358768993,
+          "seconds": 59.86199998855591,
+          "gbps": 911.3439270718236,
+          "cpu_seconds": 42.35317313842528,
+          "cores": 0.707513500159068,
+          "cpu_seconds_per_TiB": 6.8287661518335545
+        },
+        "combined_cpu_seconds_per_TiB": 38.55105185599365,
+        "linux_host": {
+          "bytes": 6819358768993,
+          "seconds": 59.86199998855591,
+          "gbps": 911.3439270718236,
+          "cpu_seconds": 239.2168943796878,
+          "cores": 3.9961393609538605,
+          "cpu_seconds_per_TiB": 38.56986644064921,
+          "softirq_cpu_seconds": 64.76912382832415,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-1-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "40663",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-1-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-1-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "40663",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-1-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-1-iperf",
+      "load": "unlimited",
+      "trial": 1,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 7400639692800,
+          "seconds": 60.00002861022949,
+          "gbps": 986.7514885202244,
+          "cpu_seconds": 207.25433460249928,
+          "cores": 3.4542372629329745,
+          "cpu_seconds_per_TiB": 30.791736966214724
+        },
+        "receiver": {
+          "bytes": 7400636547072,
+          "seconds": 59.99990463256836,
+          "gbps": 986.7531080114263,
+          "cpu_seconds": 32.68833279868079,
+          "cores": 0.5448064125911517,
+          "cpu_seconds_per_TiB": 4.856501434188247
+        },
+        "linux_host": {
+          "bytes": 7400636547072,
+          "seconds": 59.99990463256836,
+          "gbps": 986.7531080114263,
+          "cpu_seconds": 240.1021972194194,
+          "cores": 4.001709647536511,
+          "cpu_seconds_per_TiB": 35.67195281354081,
+          "softirq_cpu_seconds": 66.67659931325079
+        },
+        "combined_cpu_seconds_per_TiB": 35.648238400402974,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "33403",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "33403",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-2-baseline",
+      "load": "unlimited",
+      "trial": 2,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 6193850351616,
+          "seconds": 59.84100008010864,
+          "gbps": 828.0410211492916,
+          "cpu_seconds": 195.79297661372604,
+          "cores": 3.27188677247405,
+          "cpu_seconds_per_TiB": 34.75651528576238
+        },
+        "receiver": {
+          "bytes": 6170987921037,
+          "seconds": 59.61800003051758,
+          "gbps": 828.070437502521,
+          "cpu_seconds": 42.852508885295315,
+          "cores": 0.7187847439256557,
+          "cpu_seconds_per_TiB": 7.6352169865921296
+        },
+        "combined_cpu_seconds_per_TiB": 42.39173227235451,
+        "linux_host": {
+          "bytes": 6170987921037,
+          "seconds": 59.61800003051758,
+          "gbps": 828.070437502521,
+          "cpu_seconds": 237.99124680822933,
+          "cores": 3.991936104639624,
+          "cpu_seconds_per_TiB": 42.40393054125167,
+          "softirq_cpu_seconds": 64.56996077342046,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-2-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "49197",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-2-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-2-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "49197",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-2-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-2-fdt",
+      "load": "unlimited",
+      "trial": 2,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 6561571274752,
+          "seconds": 59.85699987411499,
+          "gbps": 876.9662747617306,
+          "cpu_seconds": 202.139249089825,
+          "cores": 3.377036094607869,
+          "cpu_seconds_per_TiB": 33.87213908037174
+        },
+        "receiver": {
+          "bytes": 6561409794048,
+          "seconds": 59.85599994659424,
+          "gbps": 876.959342408759,
+          "cpu_seconds": 37.241497265364124,
+          "cores": 0.6221848653199743,
+          "cpu_seconds_per_TiB": 6.24064958055208
+        },
+        "combined_cpu_seconds_per_TiB": 40.11278866092382,
+        "linux_host": {
+          "bytes": 6561409794048,
+          "seconds": 59.85599994659424,
+          "gbps": 876.959342408759,
+          "cpu_seconds": 239.41241025934687,
+          "cores": 3.99980637651964,
+          "cpu_seconds_per_TiB": 40.11892827556935,
+          "softirq_cpu_seconds": 65.67864496326092,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-2-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "59101",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-2-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-2-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "59101",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-2-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-2-iperf",
+      "load": "unlimited",
+      "trial": 2,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 6940970188800,
+          "seconds": 59.99987173080444,
+          "gbps": 925.464670316813,
+          "cpu_seconds": 207.28130592184954,
+          "cores": 3.4546958175483824,
+          "cpu_seconds_per_TiB": 32.83520889477701
+        },
+        "receiver": {
+          "bytes": 6940970188800,
+          "seconds": 59.999839067459106,
+          "gbps": 925.465174131033,
+          "cpu_seconds": 32.66788522860908,
+          "cores": 0.5444662141823393,
+          "cpu_seconds_per_TiB": 5.174884589140899
+        },
+        "linux_host": {
+          "bytes": 6940970188800,
+          "seconds": 59.999839067459106,
+          "gbps": 925.465174131033,
+          "cpu_seconds": 240.23605306649188,
+          "cores": 4.0039449571921235,
+          "cpu_seconds_per_TiB": 38.05553497173089,
+          "softirq_cpu_seconds": 67.66573748378005
+        },
+        "combined_cpu_seconds_per_TiB": 38.01009348391791,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "36429",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "36429",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-3-baseline",
+      "load": "unlimited",
+      "trial": 3,
+      "tool": "baseline",
+      "result": {
+        "sender": {
+          "bytes": 5792231063552,
+          "seconds": 59.65500020980835,
+          "gbps": 776.7638646457875,
+          "cpu_seconds": 196.02057624194336,
+          "cores": 3.2859035378850616,
+          "cpu_seconds_per_TiB": 37.2096521179181
+        },
+        "receiver": {
+          "bytes": 5813547894326,
+          "seconds": 59.87400007247925,
+          "gbps": 776.7709372734112,
+          "cpu_seconds": 42.30148496662779,
+          "cores": 0.7065084162644987,
+          "cpu_seconds_per_TiB": 8.00044575850032
+        },
+        "combined_cpu_seconds_per_TiB": 45.210097876418416,
+        "linux_host": {
+          "bytes": 5813547894326,
+          "seconds": 59.87400007247925,
+          "gbps": 776.7709372734112,
+          "cpu_seconds": 239.13747767859968,
+          "cores": 3.9940120484536976,
+          "cpu_seconds_per_TiB": 45.22787841848985,
+          "softirq_cpu_seconds": 65.27098558100215,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-3-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "47245",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-3-baseline/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-3-baseline",
+          "-jar",
+          "/work/baseline.jar",
+          "-noupdates",
+          "-p",
+          "47245",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-3-baseline/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-3-fdt",
+      "load": "unlimited",
+      "trial": 3,
+      "tool": "fdt",
+      "result": {
+        "sender": {
+          "bytes": 6034260230144,
+          "seconds": 59.86899995803833,
+          "gbps": 806.3285151745794,
+          "cpu_seconds": 198.28825444086968,
+          "cores": 3.3120355205506726,
+          "cpu_seconds_per_TiB": 36.13040092636832
+        },
+        "receiver": {
+          "bytes": 6010926465130,
+          "seconds": 59.61800003051758,
+          "gbps": 806.5921650579483,
+          "cpu_seconds": 40.735530857790025,
+          "cores": 0.6832757025887837,
+          "cpu_seconds_per_TiB": 7.451295586727747
+        },
+        "combined_cpu_seconds_per_TiB": 43.58169651309606,
+        "linux_host": {
+          "bytes": 6010926465130,
+          "seconds": 59.61800003051758,
+          "gbps": 806.5921650579483,
+          "cpu_seconds": 238.33673920407819,
+          "cores": 3.997731206717386,
+          "cpu_seconds_per_TiB": 43.59627714651014,
+          "softirq_cpu_seconds": 65.97197680045292,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-3-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "58491",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-3-fdt/sender.sessions",
+          "-c",
+          "127.0.0.1",
+          "-nettest",
+          "-transport",
+          "tcp",
+          "-genb"
+        ],
+        "receiver": [
+          "/opt/java/openjdk/bin/java",
+          "-XX:ActiveProcessorCount=4",
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestMemorySendfile=true",
+          "-Dfdt.nettestSkipRxCopy=true",
+          "-Djava.io.tmpdir=/work/acceptance-reversed/unlimited-3-fdt",
+          "-jar",
+          "/work/file-candidate.jar",
+          "-noupdates",
+          "-p",
+          "58491",
+          "-P",
+          "4",
+          "-bs",
+          "1M",
+          "-sn",
+          "2",
+          "-reportDelay",
+          "1",
+          "-nbio",
+          "-coordinatorOutput",
+          "-sessionDirectory",
+          "/work/acceptance-reversed/unlimited-3-fdt/receiver.sessions",
+          "-FDT_LISTEN",
+          "127.0.0.1"
+        ]
+      }
+    },
+    {
+      "series": "acceptance-reversed",
+      "name": "unlimited-3-iperf",
+      "load": "unlimited",
+      "trial": 3,
+      "tool": "iperf",
+      "result": {
+        "sender": {
+          "bytes": 6795735072768,
+          "seconds": 59.99986672401428,
+          "gbps": 906.1000223919607,
+          "cpu_seconds": 207.1032533468498,
+          "cores": 3.4517285563229265,
+          "cpu_seconds_per_TiB": 33.50813896757008
+        },
+        "receiver": {
+          "bytes": 6795730878464,
+          "seconds": 59.99976062774658,
+          "gbps": 906.1010653860974,
+          "cpu_seconds": 32.86156525945967,
+          "cores": 0.5476949393738582,
+          "cpu_seconds_per_TiB": 5.316819302571084
+        },
+        "linux_host": {
+          "bytes": 6795730878464,
+          "seconds": 59.99976062774658,
+          "gbps": 906.1010653860974,
+          "cpu_seconds": 240.09443577895763,
+          "cores": 4.001589894142464,
+          "cpu_seconds_per_TiB": 38.845950292097115,
+          "softirq_cpu_seconds": 68.19723259040802
+        },
+        "combined_cpu_seconds_per_TiB": 38.82495827014117,
+        "profiled": false
+      },
+      "commands": {
+        "sender": [
+          "iperf3",
+          "-c",
+          "127.0.0.1",
+          "-p",
+          "50477",
+          "-P",
+          "4",
+          "-l",
+          "1048576",
+          "-O",
+          "10",
+          "-t",
+          "62",
+          "-i",
+          "1",
+          "-Z",
+          "--skip-rx-copy",
+          "--json-stream",
+          "--forceflush"
+        ],
+        "receiver": [
+          "iperf3",
+          "-s",
+          "-1",
+          "-B",
+          "127.0.0.1",
+          "-p",
+          "50477",
+          "--json-stream",
+          "--forceflush"
+        ]
+      }
+    }
+  ],
+  "excluded_runs": [
+    {
+      "directory": "host-interference",
+      "reason": "Initial acceptance interrupted by sustained macOS mediaanalysisd load; all those results excluded"
+    }
+  ],
+  "caveats": [
+    "Six uncapped trials include the second pass with original/revised FDT positions exchanged.",
+    "Brief desktop/background CPU spikes and a throughput time trend remained; all completed accepted runs are included.",
+    "Screening and profiles are separate from acceptance statistics."
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "description": "Linux Docker loopback; same final JAR; mode flag only; three 60s windows after 10s warmup; 4 streams, 1 MiB, 4 GiB/s cap; cpuset 0-3",
+  "medians": {
+    "memory": {
+      "receiver_gbps": 34.37046836177946,
+      "sender_cpu_seconds_per_TiB": 110.12977415021203,
+      "receiver_cpu_seconds_per_TiB": 139.84043371289374,
+      "combined_cpu_seconds_per_TiB": 249.97020786310577,
+      "linux_host_cpu_seconds_per_TiB": 247.59252343208297
+    },
+    "kernel": {
+      "receiver_gbps": 34.36773003718182,
+      "sender_cpu_seconds_per_TiB": 113.50393540547772,
+      "receiver_cpu_seconds_per_TiB": 16.299687695378786,
+      "combined_cpu_seconds_per_TiB": 129.92427722565404,
+      "linux_host_cpu_seconds_per_TiB": 129.70884996556327
+    }
+  },
+  "trials": [
+    {
+      "trial": "acceptance-kernel-1",
+      "config": {
+        "jar": "/jars/final.jar",
+        "out": "/results/acceptance-kernel-1",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "bio",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "4G",
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 75720\nuser_usec 26551\nsystem_usec 49169\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "result": {
+        "sender": {
+          "bytes": 256011927552,
+          "seconds": 59.598999977111816,
+          "gbps": 34.36459372141383,
+          "cpu_seconds": 26.428425633543203,
+          "cores": 0.44343740068948606,
+          "cpu_seconds_per_TiB": 113.50393540547772
+        },
+        "receiver": {
+          "bytes": 256015950444,
+          "seconds": 59.74600005149841,
+          "gbps": 34.28058115667332,
+          "cpu_seconds": 3.8233969623504906,
+          "cores": 0.06399419139448484,
+          "cpu_seconds_per_TiB": 16.420341820176322
+        },
+        "combined_cpu_seconds_per_TiB": 129.92427722565404,
+        "linux_host": {
+          "bytes": 256015950444,
+          "seconds": 59.74600005149841,
+          "gbps": 34.28058115667332,
+          "cpu_seconds": 30.20207669117724,
+          "cores": 0.5055079279808588,
+          "cpu_seconds_per_TiB": 129.70884996556327,
+          "softirq_cpu_seconds": 4.55637716082515,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      }
+    },
+    {
+      "trial": "acceptance-kernel-2",
+      "config": {
+        "jar": "/jars/final.jar",
+        "out": "/results/acceptance-kernel-2",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "bio",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "4G",
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 43095\nuser_usec 22984\nsystem_usec 20111\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "result": {
+        "sender": {
+          "bytes": 256079036416,
+          "seconds": 59.60800004005432,
+          "gbps": 34.368411789548325,
+          "cpu_seconds": 26.8482906752932,
+          "cores": 0.4504142171730668,
+          "cpu_seconds_per_TiB": 115.27694026245717
+        },
+        "receiver": {
+          "bytes": 256078252334,
+          "seconds": 59.60899996757507,
+          "gbps": 34.36773003718182,
+          "cpu_seconds": 3.7962268276010978,
+          "cores": 0.06368546410216736,
+          "cpu_seconds_per_TiB": 16.299687695378786
+        },
+        "combined_cpu_seconds_per_TiB": 131.57662795783597,
+        "linux_host": {
+          "bytes": 256078252334,
+          "seconds": 59.60899996757507,
+          "gbps": 34.36773003718182,
+          "cpu_seconds": 30.81459864693511,
+          "cores": 0.5169454052860646,
+          "cpu_seconds_per_TiB": 132.30725064995028,
+          "softirq_cpu_seconds": 4.596188244667445,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      }
+    },
+    {
+      "trial": "acceptance-kernel-3",
+      "config": {
+        "jar": "/jars/final.jar",
+        "out": "/results/acceptance-kernel-3",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "bio",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "4G",
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+          "-Dfdt.nettestSkipRxCopy=true"
+        ],
+        "jfr_settings": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 61912\nuser_usec 22249\nsystem_usec 39662\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "result": {
+        "sender": {
+          "bytes": 256028704768,
+          "seconds": 59.735000133514404,
+          "gbps": 34.2886018844225,
+          "cpu_seconds": 25.704455673543972,
+          "cores": 0.4303081211365471,
+          "cpu_seconds_per_TiB": 110.38741895884
+        },
+        "receiver": {
+          "bytes": 257340603354,
+          "seconds": 59.73399996757507,
+          "gbps": 34.46487474385645,
+          "cpu_seconds": 3.6416421293622667,
+          "cores": 0.0609643106327892,
+          "cpu_seconds_per_TiB": 15.559254207253057
+        },
+        "combined_cpu_seconds_per_TiB": 125.94667316609306,
+        "linux_host": {
+          "bytes": 257340603354,
+          "seconds": 59.73399996757507,
+          "gbps": 34.46487474385645,
+          "cpu_seconds": 29.648507727397828,
+          "cores": 0.496342246350348,
+          "cpu_seconds_per_TiB": 126.67600280565595,
+          "softirq_cpu_seconds": 4.419408471760647,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      }
+    },
+    {
+      "trial": "acceptance-memory-1",
+      "config": {
+        "jar": "/jars/final.jar",
+        "out": "/results/acceptance-memory-1",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "bio",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "4G",
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
+        ],
+        "jfr_settings": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 133123\nuser_usec 34770\nsystem_usec 98352\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "result": {
+        "sender": {
+          "bytes": 256481689600,
+          "seconds": 59.70199990272522,
+          "gbps": 34.36825433223618,
+          "cpu_seconds": 23.343681795934042,
+          "cores": 0.3910033471905264,
+          "cpu_seconds_per_TiB": 100.07205430438812
+        },
+        "receiver": {
+          "bytes": 257449844183,
+          "seconds": 59.90700006484985,
+          "gbps": 34.37993475277457,
+          "cpu_seconds": 29.362508894671805,
+          "cores": 0.49013485674272844,
+          "cpu_seconds_per_TiB": 125.40081371119233
+        },
+        "combined_cpu_seconds_per_TiB": 225.47286801558045,
+        "linux_host": {
+          "bytes": 257449844183,
+          "seconds": 59.90700006484985,
+          "gbps": 34.37993475277457,
+          "cpu_seconds": 52.93493824830284,
+          "cores": 0.8836185786469078,
+          "cpu_seconds_per_TiB": 226.0734719196103,
+          "softirq_cpu_seconds": 3.1754198014235158,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      }
+    },
+    {
+      "trial": "acceptance-memory-2",
+      "config": {
+        "jar": "/jars/final.jar",
+        "out": "/results/acceptance-memory-2",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "bio",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "4G",
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
+        ],
+        "jfr_settings": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 64507\nuser_usec 23182\nsystem_usec 41324\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "result": {
+        "sender": {
+          "bytes": 256003538944,
+          "seconds": 59.67899990081787,
+          "gbps": 34.31740335722236,
+          "cpu_seconds": 25.6419406701368,
+          "cores": 0.42966438299488646,
+          "cpu_seconds_per_TiB": 110.12977415021203
+        },
+        "receiver": {
+          "bytes": 257323104237,
+          "seconds": 59.89400005340576,
+          "gbps": 34.37046836177946,
+          "cpu_seconds": 32.7274160561958,
+          "cores": 0.5464222798112282,
+          "cpu_seconds_per_TiB": 139.84043371289374
+        },
+        "combined_cpu_seconds_per_TiB": 249.97020786310577,
+        "linux_host": {
+          "bytes": 257323104237,
+          "seconds": 59.89400005340576,
+          "gbps": 34.37046836177946,
+          "cpu_seconds": 57.945068615859554,
+          "cores": 0.967460322639857,
+          "cpu_seconds_per_TiB": 247.59252343208297,
+          "softirq_cpu_seconds": 3.2694540233560474,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      }
+    },
+    {
+      "trial": "acceptance-memory-3",
+      "config": {
+        "jar": "/jars/final.jar",
+        "out": "/results/acceptance-memory-3",
+        "java": "/opt/java/openjdk/bin/java",
+        "streams": 4,
+        "block": "1M",
+        "mode": "bio",
+        "warmup": 10,
+        "duration": 60,
+        "limit": "4G",
+        "send_buffer": null,
+        "receive_buffer": null,
+        "jvm_arg": [
+          "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
+        ],
+        "jfr_settings": null,
+        "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+        "architecture": "aarch64",
+        "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+        "cgroup": {
+          "cpu.max": "max 100000",
+          "cpu.stat": "usage_usec 56424\nuser_usec 26331\nsystem_usec 30093\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "cpuset.cpus.effective": "0-3"
+        },
+        "jvm_architecture": "aarch64"
+      },
+      "result": {
+        "sender": {
+          "bytes": 254854299648,
+          "seconds": 59.674999952316284,
+          "gbps": 34.165637181619516,
+          "cpu_seconds": 28.131802992719585,
+          "cores": 0.47141689175028895,
+          "cpu_seconds_per_TiB": 121.3683447503947
+        },
+        "receiver": {
+          "bytes": 254840533802,
+          "seconds": 59.674999952316284,
+          "gbps": 34.16379173933903,
+          "cpu_seconds": 32.95874232645611,
+          "cores": 0.5523040193178386,
+          "cpu_seconds_per_TiB": 142.2007711417182
+        },
+        "combined_cpu_seconds_per_TiB": 263.5691158921129,
+        "linux_host": {
+          "bytes": 254840533802,
+          "seconds": 59.674999952316284,
+          "gbps": 34.16379173933903,
+          "cpu_seconds": 57.594089431038356,
+          "cores": 0.9651292748564609,
+          "cpu_seconds_per_TiB": 248.4901835506221,
+          "softirq_cpu_seconds": 3.5163963321413547,
+          "scope": "Whole Linux host/VM, including other processes"
+        },
+        "profiled": false
+      }
+    }
+  ]
+}

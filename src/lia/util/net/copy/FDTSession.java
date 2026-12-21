@@ -4,6 +4,7 @@
 package lia.util.net.copy;
 
 import lia.util.net.common.Config;
+import lia.util.net.common.DirectByteBufferPool;
 import lia.util.net.common.MonitoringUtils;
 import lia.util.net.common.Utils;
 import lia.util.net.copy.monitoring.FDTSessionMonitoringTask;
@@ -13,13 +14,8 @@ import lia.util.net.copy.transport.*;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.nio.channels.SelectionKey;
-import java.nio.channels.Selector;
-import java.nio.channels.ServerSocketChannel;
-import java.nio.channels.SocketChannel;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.attribute.PosixFileAttributes;
@@ -51,7 +47,7 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
     public static final int START_RCV = 1 << 6;
     public static final int TRANSFERING = 1 << 7;
     public static final int END_SENT = 1 << 8;
-    public static final int END_RCV = 1 << 8;
+    public static final int END_RCV = 1 << 12;
     public static final int COORDINATOR_MSG_RCVD = 1 << 9;
     public static final int LIST_FILES_MSG_RCVD = 1 << 10;
     public static final int MISSING_FILE = 1 << 11;
@@ -86,11 +82,6 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
     protected String monID;
     // should be 0 in case everything works fine and !=0 in case of an error
     protected short currentStatus;
-    protected ServerSocketChannel ssc;
-    protected ServerSocket ss;
-    protected Selector sel;
-    protected SocketChannel sc;
-    protected Socket s;
     protected Map<Integer, LinkedList<FileSession>> partitionsMap;
     protected ControlChannel controlChannel;
     protected Set<UUID> finishedSessions = new TreeSet<UUID>();
@@ -107,16 +98,20 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
     // rateLimit ?
     protected AtomicLong rateLimit = new AtomicLong(-1);
     protected AtomicLong rateLimitDelay = new AtomicLong(300L);
-    ExecutorService executor;
     // control thread started
     AtomicBoolean ctrlThreadStarted = new AtomicBoolean(false);
     // keeps the history of the states
     private volatile int historyState;
     // current state of the session
     private volatile int currentState;
+    private volatile boolean commandOnly;
 
     public FDTSession(short role, int transferPort) throws Exception {
-        super();
+        this(role, transferPort, config.getHostName(), clientSessionId());
+    }
+
+    protected FDTSession(short role, int transferPort, String host, UUID id) throws Exception {
+        super(id);
         this.transferPort = transferPort;
 
         customLog = Utils.isCustomLog();
@@ -128,7 +123,7 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
         setCurrentState(STARTED);
         this.role = role;
         if (this.role == CLIENT || this.role == COORDINATOR) {
-            this.controlChannel = new ControlChannel(config.getHostName(), transferPort, sessionID(), this);
+            this.controlChannel = new ControlChannel(host, transferPort, sessionID(), this);
         }
         syncFDTConfig(controlChannel.remoteConf);
         rateLimit.set(config.getRateLimit());
@@ -186,6 +181,11 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
                 logger.log(Level.WARNING, "Failed to initOpenTSDB monitor task", e);
             }
         }
+    }
+
+    static UUID clientSessionId() {
+        String run = (String) config.getConfigMap().get("-runId");
+        return run == null ? UUID.randomUUID() : UUID.fromString(run);
     }
 
     public int getTransferPort() {
@@ -248,17 +248,18 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
 
     public static List<String> getListOfFiles() {
         logger.log(Level.FINEST, " [ getListOfFiles ] ");
-        File[] filesList = new File(config.getListFilesFrom()).listFiles();
+        return listFiles(config.getListFilesFrom());
+    }
+
+    private static List<String> listFiles(String path) {
+        File[] filesList = new File(path).listFiles();
         List<String> listOfFiles = new ArrayList<>();
 
-        if (filesList != null) {
-            for (File fileInDir : filesList) {
-                if (fileInDir.canRead()) {
-                    listOfFiles.add(getFileListEntry(fileInDir));
-                }
-            }
+        if (filesList == null) throw new IllegalArgumentException("Unreadable directory: " + path);
+        for (File fileInDir : filesList) {
+            if (fileInDir.canRead()) listOfFiles.add(getFileListEntry(fileInDir));
         }
-        logger.log(Level.FINEST, " [ getListOfFiles ] file list collected from directory: " + config.getListFilesFrom());
+        logger.log(Level.FINEST, " [ getListOfFiles ] file list collected from directory: " + path);
         return listOfFiles;
     }
 
@@ -486,104 +487,63 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
 
     private void handleCoordinatorMessage(CtrlMsg ctrlMsg) {
 
-        logger.log(Level.INFO, "[ FDTSession ] [ handleCoordinatorMessage ( " + ctrlMsg.message.toString() + " )");
-        Map<String, Object> oldConfig = config.getConfigMap();
+        FDTSessionConfigMsg request = (FDTSessionConfigMsg) ctrlMsg.message;
+        UUID id = request.runId == null ? UUID.randomUUID() : request.runId;
         try {
-            FDTSessionConfigMsg sessionConfig = (FDTSessionConfigMsg) ctrlMsg.message;
-            config.setDestinationDir(sessionConfig.destinationDir);
-            config.setCoordinatorMode(false);
-            config.setDestinationIP(sessionConfig.destinationIP);
-            config.setHostName(sessionConfig.destinationIP);
-            config.setFileList(sessionConfig.fileLists);
-            config.setPortNo(sessionConfig.destinationPort);
-            final ControlChannel ctrlChann = this.controlChannel;
-            int remoteTransferPort = getFDTTransferPort(sessionConfig.destinationPort);
-            if (remoteTransferPort > 0) {
-                FDTSession session = FDTSessionManager.getInstance().addFDTClientSession(remoteTransferPort);
-                ctrlChann.sendSessionIDToCoordinator(new CtrlMsg(CtrlMsg.THIRD_PARTY_COPY, session.controlChannel.fdtSessionID().toString()));
-            } else {
-                ctrlChann.sendSessionIDToCoordinator(new CtrlMsg(CtrlMsg.THIRD_PARTY_COPY, "-1"));
+            if (!config.isThirdPartyCopyAgent() || !isCommandOnly()) {
+                throw new IOException("Copy dispatch requires an FDT agent and a coordinator command channel");
             }
+            FDTSessionManager manager = FDTSessionManager.getInstance();
+            if (manager.claimDispatch(id)) {
+                try {
+                    FDTReaderSession.prepareRequest(request);
+                    int port;
+                    try (ControlChannel.Request channel = ControlChannel.request(
+                            request.destinationIP, request.destinationPort, manager)) {
+                        if (request.backupDestination && !channel.channel.remoteConf.containsKey("fdt.coordinator.v1")) {
+                            throw new IOException("Receiver lacks destination backup support");
+                        }
+                        port = channel.channel.sendTransferPortMessage(new CtrlMsg(CtrlMsg.REMOTE_TRANSFER_PORT, "rtp"));
+                        if (port <= 0) throw new IOException("Receiver has no available transfer port");
+                    }
+                    manager.addCoordinatedSession(port, id, request);
+                } catch (Exception failure) {
+                    manager.dispatchFailed(id, failure);
+                    throw failure;
+                }
+            } else if (manager.dispatchRejected(id)) {
+                throw new IOException("This dispatch previously failed");
+            }
+            controlChannel.sendSessionIDToCoordinator(new CtrlMsg(CtrlMsg.THIRD_PARTY_COPY, id.toString()));
         } catch (Exception ex) {
-            logger.log(Level.WARNING, "Exception while handling coordinator message", ex);
+            logger.log(Level.WARNING, "Copy dispatch failed for " + id, ex);
+            controlChannel.sendSessionIDToCoordinator(new CtrlMsg(CtrlMsg.THIRD_PARTY_COPY, "-1"));
         } finally {
-            //Restore old config.
-            this.setClosed(true);
-            config.setConfigMap(oldConfig);
+            FDTSessionManager.getInstance().finishRequest(this);
         }
-    }
-
-    public int getFDTTransferPort(int destinationMsgPort) throws Exception {
-        ControlChannel cc = new ControlChannel(config.getHostName(), destinationMsgPort, UUID.randomUUID(), FDTSessionManager.getInstance());
-        int transferPort = cc.sendTransferPortMessage(new CtrlMsg(CtrlMsg.REMOTE_TRANSFER_PORT, "rtp"));
-        // wait for remote config
-        logger.log(Level.INFO, "Got transfer port: " + config.getHostName() + ":" + transferPort);
-        return transferPort;
     }
 
     private void handleListFilesMessage(CtrlMsg ctrlMsg) {
         logger.log(Level.INFO, "[ FDTSession ] [ handleListFilesMessage ( " + ctrlMsg.message.toString() + " )");
         try {
             FDTListFilesMsg lsMsg = (FDTListFilesMsg) ctrlMsg.message;
-            config.setListFilesFrom(lsMsg.listFilesFrom);
-            lsMsg.filesInDir = getListOfFiles();
+            lsMsg.filesInDir = listFiles(lsMsg.listFilesFrom);
             logger.log(Level.FINEST, "[ FDTSession ] [ handleListFilesMessage ] collected " + lsMsg.filesInDir.size());
             controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.LIST_FILES, lsMsg));
             controlChannel.emptyMsgQueue();
         } catch (Exception ex) {
             logger.log(Level.WARNING, "Exception while handling 'list files in dir' message", ex);
+            controlChannel.sendSessionIDToCoordinator(new CtrlMsg(CtrlMsg.LIST_FILES, ex.getMessage()));
         } finally {
-            this.setClosed(true);
+            FDTSessionManager.getInstance().finishRequest(this);
         }
     }
 
     private void handleGetRemoteTransferPortMessage(CtrlMsg ctrlMsg) {
-        logger.log(Level.INFO, "[ FDTSession ] [ handleGetRemoteTransferPortMessage ( " + ctrlMsg.message.toString() + " )");
-        try {
-            int newTransferPort = config.getNewRemoteTransferPort();
-            if (newTransferPort > 0) {
-                openSocketForTransferPort(newTransferPort);
-                controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.REMOTE_TRANSFER_PORT, newTransferPort));
-                controlChannel.emptyMsgQueue();
-                this.internalClose();
-                logger.log(Level.INFO, "[ FDTSession ] [ handleGetRemoteTransferPortMessage ( closing session )");
-                Utils.waitAndWork(executor, ss, sel, config);
-
-            } else {
-                controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.REMOTE_TRANSFER_PORT, -1));
-                controlChannel.emptyMsgQueue();
-                logger.warning("There are no free transfer ports at this moment, please try again later");
-            }
-        } catch (Exception ex) {
-            logger.log(Level.WARNING, "Exception while handling 'get remote transfer port' message", ex);
-        } finally {
-            this.setClosed(true);
-        }
-    }
-
-    private void openSocketForTransferPort(int port) throws IOException {
-
-        executor = Utils.getStandardExecService("[ Acceptable ServersThreadPool ] ",
-                2,
-                10,
-                new ArrayBlockingQueue<Runnable>(65500),
-                Thread.NORM_PRIORITY);
-        ssc = ServerSocketChannel.open();
-        ssc.configureBlocking(false);
-        ss = ssc.socket();
-        String listenIP = config.getListenAddress();
-        if (listenIP == null) {
-            ss.bind(new InetSocketAddress(port));
-        }
-        else
-        {
-            ss.bind(new InetSocketAddress(InetAddress.getByName(listenIP), port));
-        }
-
-        sel = Selector.open();
-        ssc.register(sel, SelectionKey.OP_ACCEPT);
-        sc = ssc.accept();
-        config.setSessionSocket(ssc, ss, sc, s, port);
+        int port = config.isGSIModeEnabled() ? controlChannel.localPort
+                : AgentTransferPorts.reserve(config, controlChannel.remoteAddress);
+        controlChannel.sendRemoteTransferPort(new CtrlMsg(CtrlMsg.REMOTE_TRANSFER_PORT, port));
+        FDTSessionManager.getInstance().finishRequest(this);
     }
 
     protected void buildPartitionMap() {
@@ -628,6 +588,7 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
                     } else {
                         if (downCause == null) {
                             logger.log(Level.INFO, fs.fileName + " STATUS: OK");
+                            SessionReports.append(this.sessionID, "Processed " + fs.fileName);
                         }
                         if (logger.isLoggable(Level.FINE)) {
                             logger.log(Level.FINE, " [ FDTSession ] [ HANDLED ] The fileSession [ " + sessionID
@@ -644,6 +605,7 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
 
             if (downCause != null) {
                 logger.log(Level.WARNING, fs.fileName + " STATUS: FAILED");
+                SessionReports.append(this.sessionID, "File failed: " + fs.fileName + " " + downCause);
                 close("the file session: " + sessionID + " / " + fs.fileName + " finished with errors: "
                         + downCause.getMessage(), downCause);
             }
@@ -780,8 +742,57 @@ public abstract class FDTSession extends IOSession implements ControlChannelNoti
         }
     }
 
+    void markCommandOnly() {
+        commandOnly = true;
+    }
+
+    boolean isCommandOnly() {
+        return commandOnly;
+    }
+
+    void closeRequest() {
+        setClosed(true);
+        monitoringTaskFuture.cancel(false);
+        monitoringTask.finishSession();
+        if (this instanceof FDTWriterSession) {
+            lia.util.net.copy.disk.DiskWriterManager.getInstance().removeSession(this, null, null);
+        } else {
+            lia.util.net.copy.disk.DiskReaderManager.getInstance().removeSession(this, null, null);
+        }
+        controlChannel.close(null, null);
+    }
+
     public boolean isNetTest() {
         return isNetTest;
+    }
+
+    public boolean useRandomBenchmarkPayload() {
+        return config.isGenTest() || controlChannel.remoteConf.containsKey("-genb");
+    }
+
+    public int payloadBufferSize() {
+        return role == SERVER ? Utils.getIntValue(controlChannel.remoteConf, "-bs", config.getByteBufferSize())
+                : config.getByteBufferSize();
+    }
+
+    public DirectByteBufferPool payloadPool() {
+        return DirectByteBufferPool.forSize(payloadBufferSize());
+    }
+
+    public int payloadStreamCount() {
+        return role == SERVER ? Utils.getIntValue(controlChannel.remoteConf, "-P", config.getSockNum()) : config.getSockNum();
+    }
+
+    public String nativeTransportMode() throws java.io.IOException {
+        String local = config.getTransportMode();
+        String remote = (String) controlChannel.remoteConf.getOrDefault("fdt.nativeData.request", "tcp");
+        if (!"tcp".equals(remote) && !controlChannel.remoteConf.containsKey("fdt.nativeData.v1")) {
+            throw new java.io.IOException("Peer requested native data transfer without a versioned capability");
+        }
+        if (!"tcp".equals(local) && !"tcp".equals(remote) && !local.equals(remote)) {
+            throw new java.io.IOException("Conflicting native transport requests");
+        }
+        return "tcp".equals(local) ? remote : local;
     }
 
 }

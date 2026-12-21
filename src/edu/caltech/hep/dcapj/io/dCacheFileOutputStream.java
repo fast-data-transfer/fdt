@@ -71,7 +71,6 @@ public class dCacheFileOutputStream extends FileOutputStream {
 
     protected void finalize() throws IOException {
         close();
-        super.finalize();
     }
 
     /**

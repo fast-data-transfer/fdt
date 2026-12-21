@@ -148,6 +148,18 @@ public class FileWriterSession extends FileSession {
                     logger.log(Level.WARNING, " [ FileWriterSession ] cannot determine partition id for: " + this.tmpCopyFile, t);
                 }
 
+                if (fileChannelProvider.usesDirectIO() && !isNull) {
+                    if (isLoop || sessionSize < 0) throw new IOException("Direct I/O requires a fixed file size: " + file);
+                    if (!tmpCopyFile.exists()) {
+                        try {
+                            java.nio.file.Files.createFile(tmpCopyFile.toPath());
+                        } catch (java.nio.file.FileAlreadyExistsException existing) {
+                            if (!noTmp) throw existing;
+                        }
+                    }
+                    if (!tmpCopyFile.isFile()) throw new IOException("Direct I/O requires a regular file: " + tmpCopyFile);
+                    directAlignment = DirectFileIO.alignment(tmpCopyFile.toPath());
+                }
                 final FileChannel lfc = this.fileChannelProvider.getFileChannel(tmpCopyFile, openMode);
 
                 if (!noLock && !isNull) {
@@ -188,24 +200,20 @@ public class FileWriterSession extends FileSession {
         super.internalClose();
 
         final boolean logFine = logger.isLoggable(Level.FINE);
-        boolean bRename = channelInitialized && !isNull && downCause() == null && file != null && tmpCopyFile != null;
+        boolean bRename = channelInitialized && !isNull && downCause() == null && downMessage() == null
+                && file != null && tmpCopyFile != null;
         try {
             if (bRename) {
                 if (!tmpCopyFile.equals(file)) {
-                    if (file.exists()) {
-                        if (!file.delete()) {
-                            logger.log(Level.WARNING, "Unable to delete existing file: " + file + ". Will try to replace it with: " + tmpCopyFile);
-                        } else {
-                            if (logFine) {
-                                logger.log(Level.FINE, "Deleted existing file: " + file + ". Will replace it with: " + tmpCopyFile);
-                            }
-                        }
-                    } else {
-                        if (logFine) {
-                            logger.log(Level.FINE, "No existing file: " + file + ". Will move temp file: " + tmpCopyFile + " to " + file);
-                        }
+                    try {
+                        java.nio.file.Files.move(tmpCopyFile.toPath(), file.toPath(),
+                                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        bRename = true;
+                    } catch (IOException failure) {
+                        logger.log(Level.WARNING, "Unable to publish completed file " + file, failure);
+                        bRename = false;
                     }
-                    bRename = tmpCopyFile.renameTo(file);
                 } else {
                     bRename = true;
                 }
@@ -214,7 +222,7 @@ public class FileWriterSession extends FileSession {
                 }
             } else {
                 bRename = true;
-                if (downCause() != null || downMessage() != null && tmpCopyFile != null) {
+                if ((downCause() != null || downMessage() != null) && tmpCopyFile != null && !tmpCopyFile.equals(file)) {
                     if (!isNull) {
                         if (!tmpCopyFile.delete()) {
                             if (tmpCopyFile.exists()) {
@@ -268,7 +276,7 @@ public class FileWriterSession extends FileSession {
                 }
 
                 // close the file session with errors
-                fdtSession.close(msg, new IOException(msg));
+                ((FDTWriterSession) fdtSession).fileCommitFailed(msg);
             }
         }
     }

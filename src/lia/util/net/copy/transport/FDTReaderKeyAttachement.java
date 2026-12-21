@@ -4,6 +4,7 @@
 
 package lia.util.net.copy.transport;
 
+import lia.util.net.common.DirectByteBufferPool;
 import lia.util.net.copy.FileBlock;
 import lia.util.net.copy.transport.internal.FDTSelectionKey;
 
@@ -36,8 +37,8 @@ class FDTReaderKeyAttachement extends FDTKeyAttachement {
     // cache the header processing
     boolean isHeaderProcessed;
 
-    FDTReaderKeyAttachement(FDTSelectionKey fdtSelectionKey, boolean useFixedSizeBlocks) {
-        super(fdtSelectionKey, useFixedSizeBlocks);
+    FDTReaderKeyAttachement(FDTSelectionKey fdtSelectionKey, boolean useFixedSizeBlocks, DirectByteBufferPool pool) {
+        super(fdtSelectionKey, useFixedSizeBlocks, pool);
         isHeaderProcessed = false;
     }
 
@@ -81,6 +82,9 @@ class FDTReaderKeyAttachement extends FDTKeyAttachement {
 
         // payload size
         payloadSize = header.getInt();
+        if (payloadSize <= 0 || payloadSize > payload().capacity()) {
+            throw new IllegalArgumentException("Invalid FDT block length " + payloadSize);
+        }
 
         // the packet tag
         seq = header.getLong();
@@ -98,8 +102,8 @@ class FDTReaderKeyAttachement extends FDTKeyAttachement {
         }
     }
 
-    public synchronized void setBuffers(ByteBuffer header, ByteBuffer payload) {
-        super.setBuffers(header, payload);
+    public synchronized void setPayload(ByteBuffer payload) {
+        super.setPayload(payload);
         isHeaderProcessed = false;
     }
 

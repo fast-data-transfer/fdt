@@ -84,7 +84,7 @@ public class FDTSelectionKey {
      */
     public boolean renewInterest() {
 
-        if (renewed.compareAndSet(false, true)) {
+        if (!canceled.get() && selectionManager != null && renewed.compareAndSet(false, true)) {
             opCount = 0;
             selectionManager.renewInterest(this);
             return true;

@@ -13,7 +13,6 @@ import lia.util.net.copy.transport.*;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.net.InetAddress;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.*;
@@ -48,6 +47,7 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
     private final AtomicBoolean finishNotifiedExecuted = new AtomicBoolean(false);
     private volatile ExecutorService execService;
     private String remoteDir;
+    private boolean backupDestination;
     private boolean recursive;
     private int totalFileBlocks = 0;
     private ProcessorInfo processorInfo;
@@ -59,17 +59,24 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
      * @throws Exception
      */
     public FDTReaderSession(int transferPort) throws Exception {
-        super(FDTSession.CLIENT, transferPort);
-        Utils.initLogger(config.getLogLevel(), new File(System.getProperty("java.io.tmpdir") + File.separatorChar + sessionID + ".log"), new Properties());
+        this(transferPort, clientSessionId(), null);
+    }
+
+    FDTReaderSession(int transferPort, UUID id, FDTSessionConfigMsg request) throws Exception {
+        super(FDTSession.CLIENT, transferPort, request == null ? config.getHostName() : request.destinationIP, id);
+        SessionReports.started(this);
         final int rMul = Integer.getInteger("fdt.rQueueM", 2);
         final int avProcProp = Integer.getInteger("fdt.avProc", 1);
         final int avProcMax = Math.max(avProcProp, Utils.availableProcessors());
         fileBlockQueue = new ArrayBlockingQueue<>(avProcMax * rMul);
         readersMap = new TreeMap<>();
-        diskManager.addSession(this);
-        this.remoteDir = config.getDestinationDir();
-        this.recursive = config.isRecursive();
-        this.isFileList = (config.getConfigMap().get("-fl") != null);
+        if (!isNetTest) diskManager.addSession(this);
+        this.remoteDir = request == null ? config.getDestinationDir() : request.destinationDir;
+        this.recursive = request == null ? config.isRecursive() : request.recursive;
+        this.isFileList = request == null ? config.getConfigMap().containsKey("-fl")
+                : request.sourceFileList != null || request.remappedFileLists != null;
+        this.backupDestination = request == null
+                ? config.getConfigMap().containsKey("-backupDestination") : request.backupDestination;
         this.monID = config.getMonID();
         readersCount = config.getReadersCount();
 
@@ -77,7 +84,13 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
             readersCount = 1;
         }
 
-        localInit();
+        try {
+            if (request == null) localInit();
+            else internalInit(request.fileLists, request.remappedFileLists);
+        } catch (Exception failure) {
+            close("Source initialization failed", failure);
+            throw failure;
+        }
     }
 
     /**
@@ -88,7 +101,7 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
      */
     public FDTReaderSession(ControlChannel ctrlChannel) throws Exception {
         super(ctrlChannel, FDTSession.SERVER);
-        Utils.initLogger(config.getLogLevel(), new File(System.getProperty("java.io.tmpdir") + File.pathSeparatorChar + sessionID + ".log"), new Properties());
+        SessionReports.started(this);
         fileBlockQueue = new ArrayBlockingQueue<FileBlock>(Utils.availableProcessors() * 2);
         readersMap = new TreeMap<Integer, ArrayList<DiskReaderTask>>();
 
@@ -116,9 +129,37 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
             }
         }
 
-        readersCount = rReadersCount;
+        readersCount = Math.max(1, rReadersCount);
 
-        diskManager.addSession(this);
+        if (!isNetTest) diskManager.addSession(this);
+    }
+
+    static void prepareRequest(FDTSessionConfigMsg request) throws java.io.IOException {
+        if (request.sourceFileList != null) {
+            List<String> paths = new ArrayList<>();
+            List<String> remapped = new ArrayList<>();
+            for (String line : java.nio.file.Files.readAllLines(java.nio.file.Paths.get(request.sourceFileList))) {
+                if (line.trim().isEmpty()) continue;
+                String[] parts = line.split(Config.REGEX_REMAP_DELIMITER, -1);
+                if (parts.length > 2 || parts[0].trim().isEmpty()
+                        || (parts.length == 2 && parts[1].trim().isEmpty())) {
+                    throw new java.io.IOException("Invalid source file-list entry");
+                }
+                paths.add(parts[0]);
+                remapped.add(parts.length == 2 ? parts[1] : null);
+            }
+            request.fileLists = paths.toArray(new String[0]);
+            request.remappedFileLists = remapped.toArray(new String[0]);
+        }
+        if (request.fileLists == null || request.fileLists.length == 0) {
+            throw new java.io.IOException("No source paths supplied");
+        }
+        for (String path : request.fileLists) {
+            File source = new File(path);
+            if (!source.isFile() && !(request.recursive && source.isDirectory())) {
+                throw new java.io.IOException("Missing or unsupported source: " + path);
+            }
+        }
     }
 
     private void localInit() throws Exception {
@@ -131,6 +172,10 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
     }
 
     private void internalInit(final String[] fileList, final String[] remappedFileList) throws Exception {
+        if (isNetTest) {
+            sendNetTestConfiguration();
+            return;
+        }
         final boolean isFiner = logger.isLoggable(Level.FINER);
         final boolean isFine = isFiner || logger.isLoggable(Level.FINE);
 
@@ -313,6 +358,7 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
 
         sccm.destinationDir = this.remoteDir;
         sccm.recursive = recursive;
+        sccm.backupDestination = backupDestination;
 
         int count = fileSessions.size();
 
@@ -357,6 +403,18 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
 
         controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.FINAL_FDTSESSION_CONF, sccm));
 
+        setCurrentState(FINAL_CONF_SENT);
+    }
+
+    private void sendNetTestConfiguration() throws Exception {
+        FDTSessionConfigMsg benchmark = new FDTSessionConfigMsg();
+        // Older receivers wait for a synthetic file session before starting data I/O.
+        benchmark.destinationDir = FileSession.DEV_NULL_FILENAME;
+        benchmark.fileLists = new String[]{"zero"};
+        benchmark.fileIDs = new UUID[]{UUID.randomUUID()};
+        benchmark.fileSizes = new long[]{-1};
+        benchmark.lastModifTimes = new long[]{0};
+        controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.FINAL_FDTSESSION_CONF, benchmark));
         setCurrentState(FINAL_CONF_SENT);
     }
 
@@ -407,12 +465,23 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
             logger.log(Level.FINEST, " partitionsMap is: " + partitionsMap);
         }
 
+        int readDepth = config.getReadDepth();
+        int workerCount = 0;
+        for (List<FileSession> files : partitionsMap.values()) {
+            workerCount += readerTaskCount(files, readDepth);
+        }
+        if (workerCount == 0) {
+            return;
+        }
+        execService = Utils.getStandardExecService("DiskReaderTask for " + this, workerCount,
+                workerCount, new ArrayBlockingQueue<>(workerCount), Thread.NORM_PRIORITY);
+
         for (Entry<Integer, LinkedList<FileSession>> entry : partitionsMap.entrySet()) {
             final int partitionID = entry.getKey().intValue();
 
             LinkedList<FileSession> files = entry.getValue();
 
-            int realReadersCount = (readersCount < files.size()) ? readersCount : files.size();
+            int realReadersCount = readerTaskCount(files, readDepth);
             ArrayList<DiskReaderTask> readersTasks = new ArrayList<DiskReaderTask>(realReadersCount);
 
             ArrayList<LinkedList<FileSession>> fileSessionsReaders = new ArrayList<LinkedList<FileSession>>(
@@ -422,7 +491,10 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
                 logger.log(Level.FINE, " realReadersCount = " + realReadersCount + " for partitionID: " + partitionID);
             }
 
-            if (realReadersCount > 1) {
+            boolean parallelFile = files.size() == 1 && realReadersCount > 1;
+            if (parallelFile) {
+                for (int i = 0; i < realReadersCount; i++) fileSessionsReaders.add(files);
+            } else if (realReadersCount > 1) {
                 FileSession[] filesArray = files.toArray(new FileSession[files.size()]);
                 Arrays.sort(filesArray, new FileSessionComparator());
 
@@ -452,20 +524,24 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
                 fileSessionsReaders.add(files);
             }
 
-            execService = Utils.getStandardExecService("DiskReaderTask for " + toString(), partitionsMap.size(),
-                    (partitionsMap.size() * realReadersCount) + 5, Thread.NORM_PRIORITY);
-
+            java.util.concurrent.atomic.AtomicLong nextOffset =
+                    parallelFile ? new java.util.concurrent.atomic.AtomicLong() : null;
             for (int i = 0; i < realReadersCount; i++) {
-                final DiskReaderTask drTask = new DiskReaderTask(partitionID, idx++, fileSessionsReaders.get(i), this);
+                final DiskReaderTask drTask = new DiskReaderTask(partitionID, idx++, fileSessionsReaders.get(i), this, nextOffset);
                 readersTasks.add(drTask);
-                execService.submit(drTask);
             }
 
             if (logger.isLoggable(Level.FINER)) {
                 logger.log(Level.FINER, " ReadersTasks for partitionID: " + partitionID + ": " + readersTasks);
             }
 
-            readersMap.put(partitionID, readersTasks);
+            List<DiskReaderTask> tasksToStart = new ArrayList<>(readersTasks);
+            synchronized (readersMap) {
+                readersMap.put(partitionID, readersTasks);
+            }
+            for (DiskReaderTask task : tasksToStart) {
+                execService.submit(task);
+            }
             sb.append(partitionID).append(" ");
         }
 
@@ -473,6 +549,21 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
 
         logger.log(Level.INFO, sb.toString());
 
+    }
+
+    private int readerTaskCount(List<FileSession> files, int readDepth) {
+        if (readDepth > 1 && files.size() == 1 && !useFileRanges() && !isLoop && !config.computeMD5()
+                && files.get(0) instanceof FileReaderSession
+                && ((FileReaderSession) files.get(0)).supportsPositionalReads()) {
+            long blocks = 1 + (files.get(0).sessionSize() - 1) / payloadBufferSize();
+            return (int) Math.min(readDepth, blocks);
+        }
+        return Math.min(readersCount, files.size());
+    }
+
+    public boolean useFileRanges() {
+        return config.useSendfile() && !isNetTest && !isLoop && !useFixedBlockSize
+                && !config.computeMD5() && !config.isThrottlingEnabled() && "buffered".equals(config.getDiskIO());
     }
 
     private boolean doPostProcessing() throws Exception {
@@ -527,7 +618,7 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
             StringBuilder downNotif = null;
 
             try {
-                if ((downMessage() != null) && (downCause() != null)) {
+                if (downMessage() != null || downCause() != null) {
 
                     downNotif = new StringBuilder();
 
@@ -565,7 +656,9 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
 
             try {
                 final long sTime = System.nanoTime();
-                while ((currentState() & END_RCV) != END_RCV) {
+                if (isNetTest && transportProvider != null) transportProvider.stopNetTestStreams();
+                notifySessionFinished();
+                while (!isNetTest && downMessage() == null && downCause() == null && (currentState() & END_RCV) != END_RCV) {
                     try {
                         Thread.sleep(1000);
                         notifySessionFinished();
@@ -601,7 +694,7 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
             final Date endDate = new Date();
 
             NetloggerRecord nlrec = new NetloggerRecord();
-            nlrec.setBlock(DirectByteBufferPool.getInstance().getBufferSize());
+            nlrec.setBlock(payloadBufferSize());
             nlrec.setBuffer(Math.max(0, config.getSockBufSize()));
             if (downCause() == null && downMessage() == null) {
                 nlrec.setCode("226");  // = "Closing data connection. Requested file action successful."
@@ -610,12 +703,8 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
             }
             nlrec.setCompleted(endDate);
             nlrec.setDestination(controlChannel.remoteAddress);
-            try {
-                nlrec.setHost(InetAddress.getLocalHost());
-            } catch (java.net.UnknownHostException ex) {
-                /* do nothing */
-            }
-            nlrec.setNbytes(getTotalBytes());
+            nlrec.setHost(controlChannel.localAddress());
+            nlrec.setNbytes(isNetTest && transportProvider != null ? transportProvider.getTotalBytes() : getTotalBytes());
             nlrec.setStart(new Date(startTimeMillis));
             if (getTransportProvider() != null) {
                 nlrec.setStreams(getTransportProvider().getNumberOfStreams());
@@ -692,7 +781,7 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
             }
 
             try {
-                doPostProcessing();
+                if (!isNetTest) doPostProcessing();
             } catch (Throwable t) {
                 logger.log(Level.WARNING, "\n [ FDTReaderSession ] Got exception in postProcessing", t);
             }
@@ -799,8 +888,14 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
 
         this.remoteDir = sccm.destinationDir;
         this.recursive = sccm.recursive;
+        this.backupDestination = sccm.backupDestination;
 
-        internalInit(sccm.fileLists, sccm.remappedFileLists);
+        if (sccm.sessionLogId != null) {
+            String path = new File(config.getSessionDirectory(), sccm.sessionLogId + ".log").getPath();
+            internalInit(new String[]{path}, null);
+        } else {
+            internalInit(sccm.fileLists, sccm.remappedFileLists);
+        }
     }
 
     @Override
@@ -868,12 +963,17 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
         boolean sendCookie = true;
         if (role == CLIENT) {
             sendCookie = false;
-            transportProvider = new TCPSessionWriter(this, InetAddress.getByName(config.getHostName()),
+            transportProvider = new TCPSessionWriter(this, controlChannel.remoteAddress,
                     transferPort, config.getSockNum());
         } else {
             transportProvider = new TCPSessionWriter(this);
         }
-        config.registerTransferPortForSession(transferPort, sessionID.toString());
+        if (transportProvider.usesRdma()) {
+            transportProvider.connectRdma(controlChannel.remoteAddress, (Integer) ctrlMsg.message);
+            controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.START_SESSION, transferPort));
+            setCurrentState(TRANSFERING);
+            return;
+        }
         controlChannel.sendCtrlMessage(new CtrlMsg(CtrlMsg.START_SESSION, transferPort));
         // I'm still in sync ... if smth goes wrong the state will not be set
         setCurrentState(START_SENT);
@@ -883,7 +983,7 @@ public class FDTReaderSession extends FDTSession implements FileBlockProducer {
             monUtils.monitorStart(System.currentTimeMillis(), "Readers");
         }
 
-        startReading();
+        if (!isNetTest) startReading();
 
         setCurrentState(TRANSFERING);
         transportProvider.startTransport(sendCookie);

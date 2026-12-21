@@ -4,13 +4,14 @@
 package lia.util.net.copy.disk;
 
 import lia.util.net.common.Utils;
+import lia.util.net.common.DirectByteBufferPool;
 import lia.util.net.copy.FDTSession;
 import lia.util.net.copy.FDTSessionManager;
 import lia.util.net.copy.FileBlock;
 import lia.util.net.copy.FileSession;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -59,6 +60,53 @@ public class DiskWriterTask extends GenericDiskTask {
         doNotForceOnClose = (hasP) ? Boolean.getBoolean("fdt.doNotForceOnClose") : true;
     }
 
+    static int writeFully(FileChannel channel, ByteBuffer buffer, long offset, boolean sequential) throws IOException {
+        int written = 0;
+        int consecutiveEmptyWrites = 0;
+        while (buffer.hasRemaining()) {
+            int count = sequential ? channel.write(buffer) : channel.write(buffer, offset + written);
+            if (count > 0) {
+                written += count;
+                consecutiveEmptyWrites = 0;
+            } else if (++consecutiveEmptyWrites == 3) {
+                throw new IOException("Write made no progress at file offset " + (offset + written));
+            }
+        }
+        return written;
+    }
+
+    private static int writeBlock(FileSession file, FileChannel channel, FileBlock block) throws IOException {
+        ByteBuffer buffer = block.buff;
+        int logical = buffer.remaining();
+        int alignment = file.directAlignment();
+        if (alignment == 0) {
+            return writeFully(channel, buffer, block.fileOffset, file.isLoop());
+        }
+        if (logical % alignment != 0) {
+            long paddedLength = ((long) logical + alignment - 1) & -(long) alignment;
+            if (block.fileOffset != file.sessionSize() - logical || paddedLength > buffer.capacity() - buffer.position()) {
+                throw new IOException("Unaligned direct write to " + file.fileName() + " at offset " + block.fileOffset);
+            }
+            int dataEnd = buffer.limit();
+            buffer.limit(buffer.position() + (int) paddedLength);
+            buffer.position(dataEnd);
+            while (buffer.hasRemaining()) buffer.put((byte) 0);
+            buffer.position(dataEnd - logical);
+        }
+        int start = buffer.position();
+        int emptyWrites = 0;
+        while (buffer.hasRemaining()) {
+            long position = block.fileOffset + buffer.position() - start;
+            file.checkDirectBuffer(buffer, position);
+            int count = channel.write(buffer, position);
+            if (count == 0 && ++emptyWrites == 3) {
+                throw new IOException("Short direct write to " + file.fileName() + " at offset " + position);
+            }
+            if (count > 0) emptyWrites = 0;
+        }
+        return logical;
+    }
+
     public void stopIt() {
 
         if (hasToRun.compareAndSet(true, false)) {
@@ -98,7 +146,6 @@ public class DiskWriterTask extends GenericDiskTask {
             logger.log(Level.SEVERE, "Got exception trying to set thread name for DiskWriterTask", t1);
         }
 
-        int writtenBytes = -1;
 
         final BlockingQueue<FileBlock> queue = this.queue;
 
@@ -145,161 +192,30 @@ public class DiskWriterTask extends GenericDiskTask {
 
                 fileChannel = fileSession.getChannel();
                 if (fileChannel != null) {
-                    writtenBytes = -1;
-
-                    final int remainingBeforeWrite = fileBlock.buff.remaining();
-
-                    if (!fileSession.isLoop()) {
-                        if (fileBlock.buff.remaining() % 4096 != 0) {
-                            // This relies on the allocated buffers capacities to be aligned to 4K as well
-                            // Should be guaranteed by the specification of block size (default 16K, normally way larger)
-                            int toTruncate = fileBlock.buff.remaining();
-                            int toExtend = (toTruncate + 4096) & ~(4096 - 1);
-                            fileBlock.buff.limit(toExtend);
-                            int added = toExtend - toTruncate;
-                            writtenBytes = fileChannel.write(fileBlock.buff, fileBlock.fileOffset) - added;
-                            fileChannel.truncate(fileBlock.fileOffset + toTruncate); // Truncate to get rid of excess
-                        } else {
-                            writtenBytes = fileChannel.write(fileBlock.buff, fileBlock.fileOffset);
-                        }
-                    } else {
-                        writtenBytes = fileChannel.write(fileBlock.buff);
+                    long length = fileSession.sessionSize();
+                    if (length >= 0 && (fileBlock.fileOffset < 0 || fileBlock.fileOffset > length
+                            || fileBlock.buff.remaining() > length - fileBlock.fileOffset)) {
+                        throw new IOException("Received block outside declared file size for " + fileSession.fileName());
                     }
+                    int writtenBytes = writeBlock(fileSession, fileChannel, fileBlock);
+                    long processedBytes = fileSession.cProcessedBytes.addAndGet(writtenBytes);
 
-                    // if(fileSession.shouldFlush()) {
-                    // fileChannel.force(false);
-                    // }
+                    dwm.addAndGetTotalBytes(writtenBytes);
+                    dwm.addAndGetUtilBytes(writtenBytes);
+                    addAndGetTotalBytes(writtenBytes);
+                    addAndGetUtilBytes(writtenBytes);
+                    fdtSession.addAndGetTotalBytes(writtenBytes);
+                    fdtSession.addAndGetUtilBytes(writtenBytes);
 
-                    // TODO - Is this even possible? If yes ??!? ... is it
-                    // something going wrong with Kernel/FS???
-                    // In fact it was possible ... @ Caltech with cithep212 (
-                    // RHEL/kernel issue )
-                    if (fileBlock.buff.hasRemaining()) {
-                        final File f = fileSession.getFile();
-                        long freeSpace = -1;
-                        long totalSpace = -1;
-                        long usableSpace = -1;
-                        final File fp = ((f != null) && f.exists()) ? f : f.getParentFile();
-
-                        if (fp != null) {
-                            freeSpace = fp.getFreeSpace();
-                            totalSpace = fp.getTotalSpace();
-                            usableSpace = fp.getUsableSpace();
-                        }
-
-                        String ratio = "";
-                        boolean isFull = false;
-                        if (totalSpace > 0L) {
-                            final double freeSpaceRatio = freeSpace / totalSpace;
-                            final double usableSpaceRatio = usableSpace / totalSpace;
-                            ratio += "freeSpaceRatio: " + Utils.percentDecimalFormat(freeSpaceRatio)
-                                    + "% usableSpaceRatio: " + Utils.percentDecimalFormat(usableSpaceRatio) + "%";
-                            if ((freeSpace < fileBlock.buff.capacity()) || (usableSpace < fileBlock.buff.capacity())
-                                    || (freeSpaceRatio < 5d) || (usableSpaceRatio < 5d)) {
-                                isFull = true;
-                                ratio += "\n\n Not enough space to write the buffers on current partition!";
-                            }
-                        } else {
-                            ratio += " totalSpace: " + totalSpace
-                                    + " <= 0 BYTES; free/usable ratio cannot be computed !";
-                        }
-
-                        String cause = "";
-                        if (!isFull) {
-                            cause = "\n\n\n [ ERROR ] "
-                                    + myName
-                                    + " buffer still hasRemaining() for file: "
-                                    + f
-                                    + "\n"
-                                    + "\n The disk partition may be full or there is a BUG in FileSystem/Kernel/OS/Java NIO !! \n"
-                                    + "\n\n Disk partition statistics for "
-                                    + fp
-                                    + ":\n"
-                                    + "\n Total free/usable/total space: "
-                                    + freeSpace
-                                    + " / "
-                                    + usableSpace
-                                    + " / "
-                                    + totalSpace
-                                    + " bytes"
-                                    + "\n "
-                                    + ratio
-                                    + "\n\n"
-                                    + "\n Please note that the partial file will be deleted and space may be available after the session finishes! \n\n"
-                                    + "\n fileblock offset = " + fileBlock.fileOffset
-                                    + "\n buff.remaining() before write: " + remainingBeforeWrite
-                                    + "\n buff.remaining() after write: " + fileBlock.buff.remaining()
-                                    + "\n new position = " + fileChannel.position() + "\n written bytes = "
-                                    + writtenBytes + "\n\n\n";
-                        } else {
-                            cause = "\n\n\n [ ERROR ] "
-                                    + myName
-                                    + "\n The disk partition for: "
-                                    + fp
-                                    + " may be full \n"
-                                    + "\n Total free/usable/total space: "
-                                    + freeSpace
-                                    + " / "
-                                    + usableSpace
-                                    + " / "
-                                    + totalSpace
-                                    + " bytes"
-                                    + "\n "
-                                    + ratio
-                                    + "\n\n"
-                                    + "\n Please note that the partial file will be deleted and space may be available after the session finishes! \n\n";
-                        }
-
-                        fdtSession.close(cause, new IOException(cause));
-                        continue;
-                    }
-
-                    if (writtenBytes == -1) {
-                        sTimeFinish = System.nanoTime();
-                        logger.log(Level.WARNING, "\n\n [ ERROR ] " + myName + " ... Unable to write bytes to [  ( "
-                                + fileSession.sessionID() + " ): " + fileSession.fileName()
-                                + " ] Disk full or R/O partition ?");
-                        Throwable downCause = new IOException(
-                                "Unable to write bytes ????  [ Full disk or R/O partition ]");
-                        downCause.fillInStackTrace();
-                        fsm.getSession(fileBlock.fdtSessionID).finishFileSession(fileSession.sessionID(), downCause);
-                    } else {
-                        fileSession.cProcessedBytes.addAndGet(writtenBytes);
-
-                        dwm.addAndGetTotalBytes(writtenBytes);
-                        dwm.addAndGetUtilBytes(writtenBytes);
-
-                        addAndGetTotalBytes(writtenBytes);
-                        addAndGetUtilBytes(writtenBytes);
-
-                        fdtSession.addAndGetTotalBytes(writtenBytes);
-                        fdtSession.addAndGetUtilBytes(writtenBytes);
-
-                    }
-
-                    // forcing file channel close() - hadoop issues
-                    if (fileSession.cProcessedBytes.get() == fileSession.sessionSize()) {// EOF
+                    if (processedBytes == fileSession.sessionSize()) {
                         if (!fdtSession.loop()) {
-                            try {
-                                if (!fileSession.isNull() && !fileSession.isZero()) {
-                                    if (doNotForceOnClose) {
-                                        if (logger.isLoggable(Level.FINER)) {
-                                            logger.log(Level.FINER,
-                                                    "CLOSE - Not enforcing flush - " + fileSession.getFile()
-                                                            + " closing without forcing the channel");
-                                        }
-                                    } else {
-                                        fileSession.getChannel().force(true);
-                                    }
-                                }
-                            } catch (Throwable t1) {
-                                logger.log(Level.WARNING, myName
-                                        + " got exception forcing data to  writer channel for file writer session "
-                                        + fileSession, t1);
+                            if (!fileSession.isNull() && !fileSession.isZero() && fileSession.usesLocalFileIO()) {
+                                fileChannel.truncate(fileSession.sessionSize());
                             }
-
-                            // let this one throw an exception
-                            fileSession.getChannel().close();
+                            if (!doNotForceOnClose && !fileSession.isNull() && !fileSession.isZero()) {
+                                fileChannel.force(true);
+                            }
+                            fileChannel.close();
                         }
 
                         if (logger.isLoggable(Level.FINE)) {
@@ -377,13 +293,13 @@ public class DiskWriterTask extends GenericDiskTask {
                             + ((fileBlock == null) ? " fileBlock is null" : "" + fileBlock.fileOffset), t);
                 }
 
-                if ((fdtSession != null) && (fileSession.sessionID() != null)) {
+                if (fdtSession != null && fileSession != null && fileSession.sessionID() != null) {
                     fdtSession.finishFileSession(fileSession.sessionID(), t);
                 }
             } finally {
                 try {
                     if ((fileBlock != null) && (fileBlock.buff != null)) {
-                        bufferPool.put(fileBlock.buff);
+                        DirectByteBufferPool.recycle(fileBlock.buff);
                     }
                     fileBlock = null;
                 } catch (Throwable t) {

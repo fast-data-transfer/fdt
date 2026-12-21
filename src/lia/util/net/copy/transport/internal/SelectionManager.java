@@ -73,6 +73,7 @@ public class SelectionManager {
 
     void renewInterest(FDTSelectionKey fdtSelectionKey) {
         final SelectionTask st = fdtSelectionKey.selectionTask;
+        if (st == null) return;
         boolean bShouldWakeup = false;
 
         // final ReentrantLock lock = st.lock;

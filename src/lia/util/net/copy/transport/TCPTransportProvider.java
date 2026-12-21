@@ -5,13 +5,11 @@ package lia.util.net.copy.transport;
 
 import lia.util.net.common.AbstractFDTIOEntity;
 import lia.util.net.common.Config;
-import lia.util.net.common.DirectByteBufferPool;
 import lia.util.net.common.Utils;
 import lia.util.net.copy.FDTSession;
 import lia.util.net.copy.monitoring.NetSessionMonitoringTask;
 import lia.util.net.copy.transport.internal.FDTSelectionKey;
 import lia.util.net.copy.transport.internal.SelectionHandler;
-import lia.util.net.copy.transport.internal.SelectionManager;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -21,6 +19,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.SocketChannel;
+import java.nio.channels.WritableByteChannel;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.locks.Condition;
@@ -36,7 +35,6 @@ import java.util.logging.Logger;
  */
 public abstract class TCPTransportProvider extends AbstractFDTIOEntity implements SelectionHandler, SpeedLimiter {
 
-    protected static final SelectionManager selectionManager = SelectionManager.getInstance();
     private static final Logger logger = Logger.getLogger(TCPTransportProvider.class.getName());
     private static final Config config = Config.getInstance();
     protected final Lock speedLimitLock = new ReentrantLock(true);
@@ -47,9 +45,14 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
     protected final FDTSession fdtSession;
     protected final ExecutorService executor;
     protected final ArrayList<SocketTask> socketTasks = new ArrayList<SocketTask>();
+    private final List<NetTestTask> netTestTasks = new CopyOnWriteArrayList<>();
+    // Created only for blocking, multi-stream Mac loopback nettest senders.
+    private ReentrantLock netTestLoopbackWriteGate;
     protected final BlockingQueue<FDTSelectionKey> selectionQueue;
     public NetSessionMonitoringTask monitoringTask;
     protected long availableBytes;
+    private final String nativeMode;
+    private final RdmaNetTest rdma;
     protected InetAddress endPointAddress;
     protected int port;
     protected int numberOfStreams;
@@ -64,10 +67,24 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
     public TCPTransportProvider(FDTSession fdtSession, BlockingQueue<FDTSelectionKey> selectionQueue) throws Exception {
         this.fdtSession = fdtSession;
         this.selectionQueue = selectionQueue;
-        executor = Utils.getStandardExecService(" TCPTransportProvider task executor for FDTSession ( " + fdtSession.sessionID() + " )", Utils.availableProcessors(), 4096, Thread.MAX_PRIORITY - 2);
-        if (!isClosed()) {
-            limiterTask = SpeedLimitManager.getInstance().addLimiter(this);
+        nativeMode = fdtSession.nativeTransportMode();
+        if ("uring".equals(nativeMode)) {
+            if (!isNetTest() || config.isBlocking()) {
+                throw new IOException("-transport uring currently requires -nettest and -nbio on both endpoints");
+            }
+            UringSend.validate();
+        } else if ("rdma".equals(nativeMode)) {
+            if (!isNetTest() || getRateLimit() > 0) {
+                throw new IOException("-transport rdma currently requires an unlimited -nettest session");
+            }
+            if (fdtSession.payloadStreamCount() != 1) {
+                throw new IOException("-transport rdma currently requires -P 1");
+            }
+        } else if (!"tcp".equals(nativeMode)) {
+            throw new IOException("Unsupported native data transport " + nativeMode);
         }
+        rdma = "rdma".equals(nativeMode) ? new RdmaNetTest(fdtSession) : null;
+        executor = Utils.getStandardExecService(" TCPTransportProvider task executor for FDTSession ( " + fdtSession.sessionID() + " )", 0, 4096, Thread.MAX_PRIORITY - 2);
     }
 
     public TCPTransportProvider(FDTSession fdtSession, InetAddress endPointAddress, int port, int numberOfStreams) throws Exception {
@@ -81,7 +98,7 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
         this.numberOfStreams = numberOfStreams;
     }
 
-    private static final List<SocketChannel> tryToConnect(InetSocketAddress addr, int numberOfStreams, ByteBuffer connectCookie, final boolean sendCookie) throws Exception {
+    private static List<SocketChannel> tryToConnect(InetSocketAddress addr, int numberOfStreams, ByteBuffer connectCookie) throws Exception {
 
         if (addr == null) {
             throw new NullPointerException("Address cannot be null");
@@ -96,7 +113,11 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
         ArrayList<SocketChannel> connectedChannels = new ArrayList<SocketChannel>();
 
         try {
-            int windowSize = config.getSockBufSize();
+            int explicitSend = config.getTcpSendBuffer();
+            int explicitReceive = config.getTcpReceiveBuffer();
+            int windowSize = explicitSend > 0 ? explicitSend : config.getSockBufSize();
+            String dataBind = config.getDataBindAddress();
+            InetSocketAddress localAddress = dataBind == null ? null : new InetSocketAddress(InetAddress.getByName(dataBind), 0);
             boolean noDelay = config.isNagleEnabled();
             int usedWindowSize = -1;
 
@@ -109,9 +130,9 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
             int cCounter = 0;
             for (int i = 0; i < numberOfStreams; i++) {
 
-                if (bSockConn > 0 && cCounter > bSockConn) {
+                if (bSockConn > 0 && cCounter >= bSockConn) {
                     try {
-                        final long sTime = (bSockConnWait > 100) ? bSockConnWait : 1000;
+                        final long sTime = Math.max(0, bSockConnWait);
                         logger.log(Level.INFO, " connected " + i + " sockets. sleeping " + sTime + " ms");
                         Thread.sleep(sTime);
                     } catch (Throwable t) {
@@ -122,17 +143,20 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
 
                 cCounter++;
                 final SocketChannel sc = SocketChannel.open();
-
-                sc.configureBlocking(config.isBlocking());
-
-                sc.connect(addr);
                 tmpChannels.add(sc);
 
+                sc.configureBlocking(config.isBlocking());
                 final Socket s = sc.socket();
-
                 if (windowSize > 0) {
                     s.setSendBufferSize(windowSize);
                 }
+                if (explicitReceive > 0) {
+                    s.setReceiveBufferSize(explicitReceive);
+                }
+                if (localAddress != null) {
+                    sc.bind(localAddress);
+                }
+                boolean connected = sc.connect(addr);
                 final String sdpConfFlag = System.getProperty("com.sun.sdp.conf");
                 final boolean bSDP = (sdpConfFlag != null && !sdpConfFlag.isEmpty());
 
@@ -152,24 +176,18 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
                 }
 
                 if (!sc.isBlocking()) {
-                    sc.register(tmpSelector, SelectionKey.OP_CONNECT | SelectionKey.OP_WRITE);
+                    sc.register(tmpSelector, connected ? SelectionKey.OP_WRITE : SelectionKey.OP_CONNECT,
+                            connectCookie.duplicate());
                 } else {
                     sc.finishConnect();
 
                     usedWindowSize = sc.socket().getSendBufferSize();
 
-                    if (!sendCookie) {
-                        connectedChannels.add(sc);
-                    } else {
-                        if (connectCookie != null) {
-                            if (sc.write(connectCookie) >= 0 && !connectCookie.hasRemaining()) {
-                                connectedChannels.add(sc);
-                            } else {
-                                throw new IOException("Cannot connect");
-                            }
-                            connectCookie.flip();
-                        }
+                    while (connectCookie.hasRemaining()) {
+                        sc.write(connectCookie);
                     }
+                    connectedChannels.add(sc);
+                    connectCookie.rewind();
                 }
             }
 
@@ -189,10 +207,8 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
                     it.remove();
                     SocketChannel sc = (SocketChannel) ssk.channel();
                     if (ssk.isConnectable()) {
-                        ssk.interestOps(ssk.interestOps() & ~SelectionKey.OP_CONNECT);
-                        while (!sc.finishConnect()) {
-                            System.out.println("Socket not yet connected!!!");
-                            Thread.yield();
+                        if (sc.finishConnect()) {
+                            ssk.interestOps(SelectionKey.OP_WRITE);
                         }
                     } else {
                         try {
@@ -211,13 +227,12 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
 
                         usedWindowSize = sc.socket().getSendBufferSize();
 
-                        ssk.interestOps(ssk.interestOps() & ~SelectionKey.OP_WRITE);
-                        if (sendCookie && connectCookie != null) {
-                            while (sc.write(connectCookie) >= 0 && connectCookie.hasRemaining()) {
-                                Thread.yield();
-                            }
-                            connectCookie.flip();
+                        ByteBuffer cookie = (ByteBuffer) ssk.attachment();
+                        sc.write(cookie);
+                        if (cookie.hasRemaining()) {
+                            continue;
                         }
+                        ssk.cancel();
                         i++;
                         if (logger.isLoggable(Level.FINE)) {
                             logger.log(Level.FINE, "Connection ( " + i + " ) established [ " + sc.socket().getLocalAddress() + ":" + sc.socket().getLocalPort() + " -> " + sc.socket().getInetAddress() + ":" + sc.socket().getPort() + " ]");
@@ -229,6 +244,12 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
             }
 
             logger.log(Level.INFO, "Requested window size " + windowSize + ". Using window size: " + usedWindowSize);
+            if (explicitSend > 0 || explicitReceive > 0 || localAddress != null) {
+                Socket socket = connectedChannels.get(0).socket();
+                logger.info("TCP data socket " + socket.getLocalSocketAddress() + " -> "
+                        + socket.getRemoteSocketAddress() + ", sendBuffer=" + socket.getSendBufferSize()
+                        + ", receiveBuffer=" + socket.getReceiveBufferSize());
+            }
         } catch (Throwable t) {
             logger.log(Level.WARNING, "Unable to connect to " + addr.toString(), t);
             for (SocketChannel sc : tmpChannels) {
@@ -264,6 +285,122 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
         return fdtSession.isNetTest();
     }
 
+    final boolean usesUring() {
+        return "uring".equals(nativeMode);
+    }
+
+    public final boolean usesRdma() {
+        return rdma != null;
+    }
+
+    public final int listenForRdma(InetAddress address) throws IOException {
+        String bind = config.getDataBindAddress();
+        return rdma.listen(bind == null ? address.getHostAddress()
+                : InetAddress.getByName(bind).getHostAddress(), this);
+    }
+
+    public final void connectRdma(InetAddress address, int dataPort) throws IOException {
+        if (dataPort < 1 || dataPort > 65535) throw new IOException("Invalid RDMA data port");
+        rdma.connect(address.getHostAddress(), dataPort, this);
+    }
+
+    @Override
+    public final long getTotalBytes() {
+        if (!isNetTest()) return super.getTotalBytes();
+        if (rdma != null) return rdma.bytes();
+        long bytes = 0;
+        for (NetTestTask task : netTestTasks) {
+            bytes += task.bytes();
+        }
+        return bytes;
+    }
+
+    @Override
+    public final long getUtilBytes() {
+        return isNetTest() ? getTotalBytes() : super.getUtilBytes();
+    }
+
+    final WritableByteChannel netTestSocketWriter(SocketChannel channel) throws IOException {
+        if (!isNetTest() || Boolean.getBoolean("fdt.nettestConcurrentWrites")) return channel;
+        java.net.SocketAddress remote = channel.getRemoteAddress();
+        if (!(remote instanceof InetSocketAddress) || !NetTestWriteGate.applies(
+                System.getProperty("os.name"), channel.isBlocking(), fdtSession.payloadStreamCount(),
+                ((InetSocketAddress) remote).getAddress())) return channel;
+        synchronized (closeLock) {
+            if (netTestLoopbackWriteGate == null) {
+                // Fair handoff keeps every TCP stream active. On Mac loopback, concurrent
+                // blocking sends contend inside the kernel and can cost more CPU per byte
+                // than taking turns. Keep rate-limit waits outside this socket-write gate.
+                netTestLoopbackWriteGate = new ReentrantLock(true);
+                logger.info("Taking turns for blocking Mac loopback nettest writes across "
+                        + fdtSession.payloadStreamCount() + " TCP streams");
+            }
+            return new NetTestWriteGate(channel, netTestLoopbackWriteGate);
+        }
+    }
+
+    protected final void addNetTestWorker(SocketChannel channel, boolean sending) throws Exception {
+        if (isClosed() || fdtSession.isClosed()) {
+            channel.close();
+            return;
+        }
+        try {
+            fdtSession.payloadPool().prepare(channels.size());
+        } catch (RuntimeException failure) {
+            channels.remove(channel);
+            Utils.closeIgnoringExceptions(channel);
+            fdtSession.close("Unable to allocate benchmark buffers", failure);
+            throw failure;
+        }
+        NetTestTask task = new NetTestTask(this, channel, sending);
+        netTestTasks.add(task);
+        executor.execute(task);
+    }
+
+    final NetTestKernelReceiver openKernelReceiver(SocketChannel channel) throws IOException {
+        synchronized (closeLock) {
+            if (isClosed() || fdtSession.isClosed()) throw new java.nio.channels.ClosedChannelException();
+            return new NetTestKernelReceiver(channel);
+        }
+    }
+
+    /** Stop data I/O and publish the final benchmark counts before session reporting. */
+    public final void stopNetTestStreams() {
+        if (rdma != null) {
+            try {
+                if (!rdma.await()) logger.warning("Timed out draining RDMA benchmark byte counters");
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+            return;
+        }
+        List<NetTestTask> tasks;
+        synchronized (closeLock) {
+            for (SocketChannel channel : channels.keySet()) {
+                Utils.closeIgnoringExceptions(channel);
+            }
+            tasks = new ArrayList<>(netTestTasks);
+        }
+        speedLimitLock.lock();
+        try {
+            isAvailable.signalAll();
+        } finally {
+            speedLimitLock.unlock();
+        }
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+        for (NetTestTask task : tasks) {
+            try {
+                if (!task.await(deadline - System.nanoTime())) {
+                    logger.warning("Timed out draining benchmark byte counters");
+                    break;
+                }
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+    }
+
     public long getSize() {
         return -1;
     }
@@ -280,6 +417,7 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
     }
 
     public int getNumberOfStreams() {
+        if (rdma != null) return 1;
         synchronized (this.closeLock) {
             return channels.size();
         }
@@ -336,6 +474,10 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
         for (Map.Entry<SocketChannel, FDTSelectionKey> entry : channels.entrySet()) {
             final SocketChannel sc = entry.getKey();
             final FDTSelectionKey fdtSelKey = entry.getValue();
+            if (fdtSelKey == null) {
+                Utils.closeIgnoringExceptions(sc);
+                continue;
+            }
 
             try {
                 final FDTKeyAttachement attach = fdtSelKey.attachment();
@@ -389,18 +531,15 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
         if (endPointAddress != null) {
             InetSocketAddress addr = new InetSocketAddress(endPointAddress, port);
 
-            ByteBuffer connectCookie = null;
-            DirectByteBufferPool instance = DirectByteBufferPool.getInstance();
+            ByteBuffer connectCookie = ByteBuffer.allocateDirect(17);
+            connectCookie.put((byte) 1).putLong(fdtSession.sessionID().getMostSignificantBits()).putLong(fdtSession.sessionID().getLeastSignificantBits());
+            connectCookie.flip();
+            List<SocketChannel> connected = tryToConnect(addr, numberOfStreams, connectCookie);
             try {
-                connectCookie = instance.take();
-                connectCookie.limit(1 + 16);
-                connectCookie.put((byte) 1).putLong(fdtSession.sessionID().getMostSignificantBits()).putLong(fdtSession.sessionID().getLeastSignificantBits());
-                connectCookie.flip();
-                addChannels(tryToConnect(addr, numberOfStreams, connectCookie, sendCookie), sendCookie);
-            } finally {
-                if (connectCookie != null) {
-                    instance.put(connectCookie);
-                }
+                addChannels(connected, true);
+            } catch (Exception failure) {
+                connected.forEach(Utils::closeIgnoringExceptions);
+                throw failure;
             }
         }
 
@@ -450,6 +589,17 @@ public abstract class TCPTransportProvider extends AbstractFDTIOEntity implement
     public void addWorkerStream(SocketChannel channel, boolean sentCookie) throws Exception {
         final ScheduledExecutorService monitoringService = Utils.getMonitoringExecService();
         synchronized (closeLock) {
+            if (rdma != null) {
+                channel.close();
+                throw new IOException("TCP data channel is invalid for an RDMA session");
+            }
+            if (isClosed()) {
+                channel.close();
+                throw new IOException("Data transport is closed");
+            }
+            if (config.getTcpSendBuffer() > 0) {
+                channel.socket().setSendBufferSize(config.getTcpSendBuffer());
+            }
             if (monitoringTaskFuture == null && !closed) {
                 this.monitoringTask = new NetSessionMonitoringTask(this);
                 monitoringTaskFuture = monitoringService.scheduleWithFixedDelay(monitoringTask, 1, 1, TimeUnit.SECONDS);

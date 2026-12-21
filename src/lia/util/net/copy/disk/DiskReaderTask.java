@@ -10,6 +10,7 @@ import lia.util.net.common.Utils;
 import lia.util.net.copy.FDTReaderSession;
 import lia.util.net.copy.FileBlock;
 import lia.util.net.copy.FileSession;
+import lia.util.net.copy.FileReaderSession;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -18,6 +19,7 @@ import java.security.MessageDigest;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -38,28 +40,19 @@ public class DiskReaderTask extends GenericDiskTask {
     private AtomicBoolean isFinished = new AtomicBoolean(false);
     private int addedFBS = 0;
 
-    private static final double HIGH_CORE_LOAD_THRESHOLD = Double.parseDouble(System.getProperty("cputh", "0.999")); // 99.9%
-    private static final long HIGH_CONTEXT_SWITCH_THRESHOLD = Long.parseLong(System.getProperty("ctxth", "100000"));
-    private static final double HIGH_SYSTEM_LOAD_THRESHOLD = Double.parseDouble(System.getProperty("scputh", "0.5"));
-
-    private static final double CPU_LOAD_SCALING_FACTOR = Double.parseDouble(System.getProperty("cpuscl", "1000.0"));
-    private static final double CONTEXT_SWITCH_SCALING_FACTOR = Double.parseDouble(System.getProperty("ctxscl", "0.0001"));
-
-    private static final long MIN_SLEEP_TIME_NS = 1;   // Minimum sleep time
-    private static final long MAX_SLEEP_TIME_NS = 9999;  // Maximum sleep time
-
-    private static final long SLEEP_EVERY_NS = Long.getLong("sleepEvery", 999999L);
-
-    private static final int NUM_CORES = Runtime.getRuntime().availableProcessors();
-
-    private double previousCpuLoadExcess = 0.0;
-    private double previousContextSwitchExcess = 0.0;
-
+    private final boolean throttleReads;
+    private final AtomicLong nextOffset;
+    private long nextThrottleCheck;
 
     /**
      * @throws NullPointerException if fdtSession is null or fileSessions list is null
      **/
     public DiskReaderTask(final int partitionID, final int taskIndex, final List<FileSession> fileSessions, final FDTReaderSession fdtSession) {
+        this(partitionID, taskIndex, fileSessions, fdtSession, null);
+    }
+
+    public DiskReaderTask(int partitionID, int taskIndex, List<FileSession> fileSessions,
+                          FDTReaderSession fdtSession, AtomicLong nextOffset) {
         super(partitionID, taskIndex);
         boolean bComputeMD5 = Config.getInstance().computeMD5();
         MessageDigest md5SumTMP = null;
@@ -69,6 +62,7 @@ public class DiskReaderTask extends GenericDiskTask {
 
         this.fileSessions = fileSessions;
         this.fdtSession = fdtSession;
+        this.nextOffset = nextOffset;
         this.myName = new StringBuilder("DiskReaderTask - partitionID: ").append(partitionID).append(" taskID: ").append(taskIndex).append(" - [ ").append(fdtSession.toString()).append(" ]").toString();
 
         if (bComputeMD5) {
@@ -88,6 +82,7 @@ public class DiskReaderTask extends GenericDiskTask {
 
         md5Sum = md5SumTMP;
         computeMD5 = bComputeMD5;
+        throttleReads = Config.getInstance().isThrottlingEnabled();
     }
 
     public void stopIt() {
@@ -95,6 +90,101 @@ public class DiskReaderTask extends GenericDiskTask {
             //interrupt it if it's blocked in waiting
             fdtSession.finishReader(partitionID, this);
         }
+    }
+
+    private static int readDirectFile(FileSession file, FileChannel channel, ByteBuffer buffer, long offset)
+            throws IOException {
+        long remaining = file.sessionSize() - offset;
+        int logical = (int) Math.min(buffer.capacity(), remaining);
+        int emptyReads = 0;
+        while (buffer.position() < logical) {
+            long position = offset + buffer.position();
+            file.checkDirectBuffer(buffer, position);
+            int count = channel.read(buffer, position);
+            if (count < 0 || (count == 0 && ++emptyReads == 3)) {
+                throw new IOException("Short direct read from " + file.fileName() + " at offset " + position);
+            }
+            if (count > 0) emptyReads = 0;
+        }
+        buffer.position(logical);
+        return logical;
+    }
+
+    private void throttle() throws InterruptedException {
+        if (throttleReads) {
+            long now = System.nanoTime();
+            if (nextThrottleCheck == 0 || now - nextThrottleCheck >= 0) {
+                SystemLoadMonitor.sleepIfBusy();
+                nextThrottleCheck = now + SystemLoadMonitor.throttleIntervalNanos();
+            }
+        }
+    }
+
+    private void reportRead(long count) {
+        diskReaderManager.addAndGetTotalBytes(count);
+        diskReaderManager.addAndGetUtilBytes(count);
+        addAndGetTotalBytes(count);
+        addAndGetUtilBytes(count);
+        fdtSession.addAndGetTotalBytes(count);
+        fdtSession.addAndGetUtilBytes(count);
+    }
+
+    private void readRanges(FileSession file, FileChannel channel, DirectByteBufferPool pool)
+            throws IOException, InterruptedException {
+        int blockSize = pool.getBufferSize();
+        while (!fdtSession.isClosed()) {
+            long offset = nextOffset.getAndAdd(blockSize);
+            if (offset >= file.sessionSize()) return;
+            throttle();
+            ByteBuffer buffer = pool.poll(100, TimeUnit.MILLISECONDS);
+            while (buffer == null && !fdtSession.isClosed()) {
+                buffer = pool.poll(100, TimeUnit.MILLISECONDS);
+            }
+            if (buffer == null) return;
+            boolean queued = false;
+            try {
+                int count = (int) Math.min(blockSize, file.sessionSize() - offset);
+                if (file.directAlignment() > 0) {
+                    readDirectFile(file, channel, buffer, offset);
+                } else {
+                    buffer.limit(count);
+                    int emptyReads = 0;
+                    while (buffer.hasRemaining()) {
+                        int read = channel.read(buffer, offset + buffer.position());
+                        if (read < 0 || (read == 0 && ++emptyReads == 3)) {
+                            throw new IOException("Short read from " + file.fileName() + " at offset " + offset);
+                        }
+                        if (read > 0) emptyReads = 0;
+                    }
+                }
+                buffer.flip();
+                FileBlock block = FileBlock.getInstance(fdtSession.sessionID(), file.sessionID(), offset, buffer);
+                while (!queued && !fdtSession.isClosed()) {
+                    queued = fdtSession.fileBlockQueue.offer(block, 100, TimeUnit.MILLISECONDS);
+                }
+                if (queued) {
+                    reportRead(count);
+                    if (file.cProcessedBytes.addAndGet(count) == file.sessionSize()) {
+                        fdtSession.finishFileSession(file.sessionID(), null);
+                    }
+                }
+            } finally {
+                if (!queued) pool.put(buffer);
+            }
+        }
+    }
+
+    private void queueFileRanges(FileSession file, FileChannel channel, int blockSize)
+            throws InterruptedException {
+        long offset = 0;
+        while (!fdtSession.isClosed() && offset < file.sessionSize()) {
+            int count = (int) Math.min(blockSize, file.sessionSize() - offset);
+            FileBlock block = FileBlock.fileRange(fdtSession.sessionID(), file.sessionID(), offset, channel, count);
+            if (fdtSession.fileBlockQueue.offer(block, 100, TimeUnit.MILLISECONDS)) {
+                offset += count;
+            }
+        }
+        // The channel is released by session cleanup once socket workers stop using the ranges.
     }
 
     public void run() {
@@ -114,9 +204,9 @@ public class DiskReaderTask extends GenericDiskTask {
 
         FileSession currentFileSession = null;
         FileChannel cuurentFileChannel = null;
-        final DirectByteBufferPool bufferPool = DiskReaderTask.bufferPool;
         final boolean computeMD5 = this.computeMD5;
         final FDTReaderSession fdtSession = this.fdtSession;
+        final DirectByteBufferPool bufferPool = fdtSession.payloadPool();
         if (fdtSession == null) {
             logger.log(Level.WARNING, "\n\n FDT Session is null in DiskReaderTask !! Will stop reader task\n\n");
         }
@@ -136,11 +226,16 @@ public class DiskReaderTask extends GenericDiskTask {
                     }
 
                     downCause = null;
-                    long timer = System.currentTimeMillis();
-                    long timer2 = System.currentTimeMillis();
-                    long sleepTimer = System.nanoTime();
-
                     final FileChannel fileChannel = (fileSession.isZero()) ? null : fileSession.getChannel();
+                    if (fdtSession.useFileRanges() && fileSession instanceof FileReaderSession
+                            && ((FileReaderSession) fileSession).supportsPositionalReads()) {
+                        queueFileRanges(fileSession, fileChannel, bufferPool.getBufferSize());
+                        continue;
+                    }
+                    if (nextOffset != null) {
+                        readRanges(fileSession, fileChannel, bufferPool);
+                        return;
+                    }
                     cuurentFileChannel = fileChannel;
 
                     if (fileChannel != null || fileSession.isZero()) {
@@ -152,90 +247,7 @@ public class DiskReaderTask extends GenericDiskTask {
 
                         for (; ; ) {
 
-                            double[] perCoreLoads = SystemLoadMonitor.getInstance().getPerCoreLoads();
-                            double maxCoreLoad = 0.0;
-                            for (double coreLoad : perCoreLoads) {
-                                if (coreLoad > maxCoreLoad) {
-                                    maxCoreLoad = coreLoad;
-                                }
-                            }
-
-                            long currentContextSwitches = SystemLoadMonitor.getInstance().getContextSwitches();
-                            double[] systemLoadAverages = SystemLoadMonitor.getInstance().getSystemLoadAverage();
-                            double systemLoad1Min = systemLoadAverages[0]; // 1-minute load average
-
-                            double cpuLoadExcess = maxCoreLoad - HIGH_CORE_LOAD_THRESHOLD;
-                            if((System.currentTimeMillis() - timer2) > 10000) {
-                                logger.log(Level.FINE, "Max core load: " + maxCoreLoad + " exces: " + cpuLoadExcess);
-                            }
-                            cpuLoadExcess = Math.max(cpuLoadExcess, 0);
-
-                            double normalizedSystemLoad = systemLoad1Min / NUM_CORES;
-                            double systemLoadExcess = normalizedSystemLoad - HIGH_SYSTEM_LOAD_THRESHOLD;
-                            systemLoadExcess = Math.max(systemLoadExcess, 0);
-                            if((System.currentTimeMillis() - timer2) > 10000) {
-                                logger.log(Level.FINE, "Max system load: " + normalizedSystemLoad + " exces: " + systemLoadExcess);
-                            }
-
-                            long contextSwitchExcess = currentContextSwitches - HIGH_CONTEXT_SWITCH_THRESHOLD;
-                            contextSwitchExcess = Math.max(contextSwitchExcess, 0);
-
-                            double alpha = 0.2; // Smoothing factor between 0 and 1
-
-                            cpuLoadExcess = previousCpuLoadExcess * (1 - alpha) + cpuLoadExcess * alpha;
-                            if((System.currentTimeMillis() - timer2) > 10000) {
-                                logger.log(Level.FINE, "CPU excess : " + cpuLoadExcess);
-                            }
-                            previousCpuLoadExcess = cpuLoadExcess;
-
-                            contextSwitchExcess = (long) (previousContextSwitchExcess * (1 - alpha) + contextSwitchExcess * alpha);
-                            if((System.currentTimeMillis() - timer2) > 10000) {
-                                logger.log(Level.FINE, "Context switches excess : " + contextSwitchExcess);
-                            }
-                            previousContextSwitchExcess = contextSwitchExcess;
-
-                            double cpuSleepTime = cpuLoadExcess * CPU_LOAD_SCALING_FACTOR; // In milliseconds
-                            double contextSwitchSleepTime = contextSwitchExcess * CONTEXT_SWITCH_SCALING_FACTOR; // In milliseconds
-                            double systemLoadSleepTime = systemLoadExcess * CPU_LOAD_SCALING_FACTOR; // In milliseconds
-
-                            double totalSleepTime = cpuSleepTime + contextSwitchSleepTime + systemLoadSleepTime;
-                            if((System.currentTimeMillis() - timer2) > 10000) {
-                                timer2 = System.currentTimeMillis();
-                                logger.log(Level.FINE, "Total sleep time: " + totalSleepTime + " CPU : " + cpuSleepTime + " context " + contextSwitchSleepTime + " system load " + systemLoadSleepTime);
-                            }
-                            totalSleepTime = Math.max(totalSleepTime, MIN_SLEEP_TIME_NS);
-                            totalSleepTime = Math.min(totalSleepTime, MAX_SLEEP_TIME_NS);
-
-                            int sleepTimeNanos = (int) Math.max(totalSleepTime, 0);
-                            if((System.currentTimeMillis() - timer2) > 10000) {
-                                timer2 = System.currentTimeMillis();
-                                logger.log(Level.FINE, "Total sleep time: " + sleepTimeNanos);
-                            }
-
-                            if (cpuLoadExcess > 0 || contextSwitchExcess > 0 || systemLoadExcess > 0) {
-                                if (totalSleepTime > 1) {
-                                    try {
-                                        if(Config.getInstance().isThrottlingEnabled()) {
-                                            if((System.currentTimeMillis() - timer) > 10000)
-                                            {
-                                                timer = System.currentTimeMillis();
-                                                logger.info("Throttling data transfer due to high system load. CPU Load: "+ String.format("%f", cpuLoadExcess) +", Context Switches: "+ contextSwitchExcess + " Throttling with dynamic sleep: " + totalSleepTime);
-                                                //logger.log(Level.INFO, "Start throttling due " + cpuLoadExcess + " or contexts:" + contextSwitchExcess);
-                                                //logger.info("Throttling with dynamic sleep: " + totalSleepTime);
-                                            }
-                                            if((System.nanoTime() - sleepTimer) > SLEEP_EVERY_NS)
-                                            {
-                                                sleepTimer = System.currentTimeMillis();
-                                                Thread.sleep(0, sleepTimeNanos);
-                                            }
-
-                                        }
-                                    } catch (InterruptedException e) {
-                                        Thread.currentThread().interrupt();
-                                        break;
-                                    }
-                                }
-                            }
+                            throttle();
 
                             //try to get a new buffer from the pool
                             buff = null;
@@ -254,7 +266,12 @@ public class DiskReaderTask extends GenericDiskTask {
                                 buff.position(0);
                                 buff.limit(buff.capacity());
                             } else {
-                                readBytes = fileChannel.read(buff);
+                                if (fileSession.directAlignment() > 0) {
+                                    readBytes = cPosition == fileSession.sessionSize() ? -1
+                                            : readDirectFile(fileSession, fileChannel, buff, cPosition);
+                                } else {
+                                    readBytes = fileChannel.read(buff);
+                                }
                                 if (logger.isLoggable(Level.FINEST)) {
                                     StringBuilder sb = new StringBuilder(1024);
                                     sb.append(" [ DiskReaderTask ] FileReaderSession ").append(fileSession.sessionID()).append(": ").append(fileSession.fileName());
@@ -291,18 +308,13 @@ public class DiskReaderTask extends GenericDiskTask {
                             }
 
                             if (computeMD5) {
-                                buff.flip();
-                                md5Sum.update(buff);
+                                ByteBuffer digestBuffer = buff.duplicate();
+                                if (!fileSession.isZero()) digestBuffer.flip();
+                                md5Sum.update(digestBuffer);
                             }
 
                             fileSession.cProcessedBytes.addAndGet(readBytes);
-                            diskReaderManager.addAndGetTotalBytes(readBytes);
-                            diskReaderManager.addAndGetUtilBytes(readBytes);
-                            addAndGetTotalBytes(readBytes);
-                            addAndGetUtilBytes(readBytes);
-
-                            fdtSession.addAndGetTotalBytes(readBytes);
-                            fdtSession.addAndGetUtilBytes(readBytes);
+                            reportRead(readBytes);
 
                             if (!fileSession.isZero()) {
                                 buff.flip();
@@ -354,6 +366,11 @@ public class DiskReaderTask extends GenericDiskTask {
                 }
             }//for
 
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            if (!fdtSession.isClosed()) {
+                fdtSession.close("Disk read interrupted", interrupted);
+            }
         } catch (IOException ioe) {
             //check for down
             if (isFinished.get() || fdtSession.isClosed()) {//most likely a normal error

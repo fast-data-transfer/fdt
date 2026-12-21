@@ -4,6 +4,7 @@
 package lia.util.net.copy;
 
 import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.util.UUID;
 
 /**
@@ -20,8 +21,10 @@ public class FileBlock {
     public final UUID fileSessionID;
     public final long fileOffset;
     public final ByteBuffer buff;
+    public final FileChannel source;
+    public final int length;
 
-    private FileBlock(final UUID fdtSessionID, final UUID fileSessionID, final long fileOffset, final ByteBuffer buff) {
+    private FileBlock(UUID fdtSessionID, UUID fileSessionID, long fileOffset, ByteBuffer buff, FileChannel source, int length) {
         if (fdtSessionID == null) {
             throw new NullPointerException(" [ FDT Bug ? ] fdtSessionID cannot be null; fileSessionID: " + fileSessionID);
         }
@@ -30,7 +33,7 @@ public class FileBlock {
             throw new NullPointerException(" [ FDT Bug ? ] fileSessionID cannot be null; fdtSessionID: " + fdtSessionID);
         }
 
-        if (buff == null) {
+        if (buff == null && source == null) {
             throw new NullPointerException(" [ FDT Bug ? ] buff cannot be null; fdtSessionID: " + fdtSessionID + " fileSessionID: " + fileSessionID);
         }
 
@@ -38,12 +41,18 @@ public class FileBlock {
         this.fileSessionID = fileSessionID;
         this.fileOffset = fileOffset;
         this.buff = buff;
+        this.source = source;
+        this.length = length;
     }
 
     //TODO - Make a simple cache of FileBlock-s objects ... I don't think FDT will gain anything from this "feature"
     // so I will not implement it, yet
     public static FileBlock getInstance(UUID fdtSessionID, UUID fileSessionID, long fileOffset, ByteBuffer buff) {
-        return new FileBlock(fdtSessionID, fileSessionID, fileOffset, buff);
+        return new FileBlock(fdtSessionID, fileSessionID, fileOffset, buff, null, buff.remaining());
+    }
+
+    public static FileBlock fileRange(UUID session, UUID file, long offset, FileChannel source, int length) {
+        return new FileBlock(session, file, offset, null, source, length);
     }
 
     public String toString() {
