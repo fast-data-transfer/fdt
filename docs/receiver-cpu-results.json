@@ -1,0 +1,2956 @@
+[
+  {
+    "name": "compatibility-after",
+    "result": {
+      "mode": "after",
+      "trial": 0,
+      "streams": 4,
+      "seconds_to_first_file_data": 1.2441557080019265,
+      "jar_sha256": "77ba6cf60eba54e7dd9e8b5263e6a78b84877d606c19083f80dbfe84d323c7d5"
+    },
+    "config": {}
+  },
+  {
+    "name": "compatibility-before",
+    "result": {
+      "mode": "before",
+      "trial": 0,
+      "streams": 4,
+      "seconds_to_first_file_data": 1.2896289590280503,
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273"
+    },
+    "config": {}
+  },
+  {
+    "name": "linux-mapped-0",
+    "result": {
+      "sender": {
+        "bytes": 7976517632,
+        "seconds": 59.680999994277954,
+        "gbps": 1.0692203726834022,
+        "cpu_seconds": 3.40346163510372,
+        "cores": 0.05702755710242848,
+        "cpu_seconds_per_TiB": 469.14528559097124
+      },
+      "receiver": {
+        "bytes": 8017412096,
+        "seconds": 59.66499996185303,
+        "gbps": 1.0749903093774846,
+        "cpu_seconds": 24.11970424318148,
+        "cores": 0.40425214545550114,
+        "cpu_seconds_per_TiB": 3307.7874701148658
+      },
+      "combined_cpu_seconds_per_TiB": 3776.932755705837,
+      "linux_host": {
+        "bytes": 8017412096,
+        "seconds": 59.66499996185303,
+        "gbps": 1.0749903093774846,
+        "cpu_seconds": 33.48364509181829,
+        "cores": 0.5611940855313189,
+        "cpu_seconds_per_TiB": 4591.96267797521
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3588085174560547,
+        "receiver": 0.3238086700439453
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/mapped.jar",
+      "out": "/work/results/linux-mapped-0",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-mapped-0",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.fileReceiveMmap=true"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "e1bd60350c35cb4b0888bb29be2bad4dcb972f64d6bee83a1ab98066074edfc9",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-mapped-disk-full",
+    "result": {
+      "sender_exit": 1,
+      "receiver_alive": true,
+      "crash_files": [],
+      "published": false
+    },
+    "config": {}
+  },
+  {
+    "name": "linux-pace8-0",
+    "result": {
+      "sender": {
+        "bytes": 7953448960,
+        "seconds": 59.67700004577637,
+        "gbps": 1.0661995681953391,
+        "cpu_seconds": 3.2121504726560928,
+        "cores": 0.05382560232907405,
+        "cpu_seconds_per_TiB": 444.058522612503
+      },
+      "receiver": {
+        "bytes": 7967080448,
+        "seconds": 59.79699993133545,
+        "gbps": 1.0658836339145512,
+        "cpu_seconds": 23.488719232979207,
+        "cores": 0.3928076535603988,
+        "cpu_seconds_per_TiB": 3241.60400874446
+      },
+      "combined_cpu_seconds_per_TiB": 3685.662531356963,
+      "linux_host": {
+        "bytes": 7967080448,
+        "seconds": 59.79699993133545,
+        "gbps": 1.0658836339145512,
+        "cpu_seconds": 30.45743846595815,
+        "cores": 0.5093472666008705,
+        "cpu_seconds_per_TiB": 4203.334956156953
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 2.3454487323760986,
+        "receiver": 2.4184486865997314
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/before.jar",
+      "out": "/work/results/linux-pace8-0",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-pace8-0",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": 8,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-queue1-0",
+    "result": {
+      "sender": {
+        "bytes": 7977566208,
+        "seconds": 59.61899995803833,
+        "gbps": 1.0704729986903307,
+        "cpu_seconds": 2.749510740293476,
+        "cores": 0.046118028518235224,
+        "cpu_seconds_per_TiB": 378.95254653180496
+      },
+      "receiver": {
+        "bytes": 7977566208,
+        "seconds": 59.698999881744385,
+        "gbps": 1.0690385063471717,
+        "cpu_seconds": 18.96144977039782,
+        "cores": 0.3176175448157905,
+        "cpu_seconds_per_TiB": 2613.370288439099
+      },
+      "combined_cpu_seconds_per_TiB": 2992.3228349709043,
+      "linux_host": {
+        "bytes": 7977566208,
+        "seconds": 59.698999881744385,
+        "gbps": 1.0690385063471717,
+        "cpu_seconds": 25.241449770398503,
+        "cores": 0.42281193689003815,
+        "cpu_seconds_per_TiB": 3478.9140949586463
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 2.353973388671875,
+        "receiver": 2.353973388671875
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/before.jar",
+      "out": "/work/results/linux-queue1-0",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-queue1-0",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=1"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-sendfile-0",
+    "result": {
+      "sender": {
+        "bytes": 8005877760,
+        "seconds": 59.69700002670288,
+        "gbps": 1.0728683527036758,
+        "cpu_seconds": 2.3975297932001407,
+        "cores": 0.04016164618201432,
+        "cpu_seconds_per_TiB": 329.2720629252955
+      },
+      "receiver": {
+        "bytes": 8005877760,
+        "seconds": 59.69099998474121,
+        "gbps": 1.0729761956806272,
+        "cpu_seconds": 24.011739853902856,
+        "cores": 0.40226734114089174,
+        "cpu_seconds_per_TiB": 3297.725491689069
+      },
+      "combined_cpu_seconds_per_TiB": 3626.997554614364,
+      "linux_host": {
+        "bytes": 8005877760,
+        "seconds": 59.69099998474121,
+        "gbps": 1.0729761956806272,
+        "cpu_seconds": 28.281739853902764,
+        "cores": 0.47380241344813145,
+        "cpu_seconds_per_TiB": 3884.158958617674
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 2.4696688652038574,
+        "receiver": 2.6006689071655273
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/before.jar",
+      "out": "/work/results/linux-sendfile-0",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-sendfile-0",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-sendfile-profile",
+    "result": {
+      "sender": {
+        "bytes": 8019509248,
+        "seconds": 59.68299984931946,
+        "gbps": 1.0749472068423778,
+        "cpu_seconds": 2.230669277939871,
+        "cores": 0.037375287495125906,
+        "cpu_seconds_per_TiB": 305.8350246842414
+      },
+      "receiver": {
+        "bytes": 8042577920,
+        "seconds": 59.73199987411499,
+        "gbps": 1.0771550173374014,
+        "cpu_seconds": 18.968073500794397,
+        "cores": 0.3175529622441833,
+        "cpu_seconds_per_TiB": 2593.150800413166
+      },
+      "combined_cpu_seconds_per_TiB": 2898.9858250974075,
+      "linux_host": {
+        "bytes": 8042577920,
+        "seconds": 59.73199987411499,
+        "gbps": 1.0771550173374014,
+        "cpu_seconds": 26.330309605505136,
+        "cores": 0.4408074342227982,
+        "cpu_seconds_per_TiB": 3599.6519849937617
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 2.83186674118042,
+        "receiver": 2.8138668537139893
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": true,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/before.jar",
+      "out": "/work/results/linux-sendfile-profile",
+      "source": "/data/source.bin",
+      "destination": "/data/profile",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": "perf receiver only",
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q1-1",
+    "result": {
+      "sender": {
+        "bytes": 4732223488,
+        "seconds": 4.809000015258789,
+        "gbps": 7.87227859926774,
+        "cpu_seconds": 0.683217414912615,
+        "cores": 0.14207057865352257,
+        "cpu_seconds_per_TiB": 158.74260670494354
+      },
+      "receiver": {
+        "bytes": 4381999104,
+        "seconds": 4.549000024795532,
+        "gbps": 7.706307461182239,
+        "cpu_seconds": 5.413266996088364,
+        "cores": 1.1899905400268005,
+        "cpu_seconds_per_TiB": 1358.2727575234153
+      },
+      "combined_cpu_seconds_per_TiB": 1517.0153642283587,
+      "linux_host": {
+        "bytes": 4381999104,
+        "seconds": 4.549000024795532,
+        "gbps": 7.706307461182239,
+        "cpu_seconds": 7.458992188531738,
+        "cores": 1.6396993070728778,
+        "cpu_seconds_per_TiB": 1871.5769784833346
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3681328296661377,
+        "receiver": 0.31913280487060547
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q1-1",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q1-1",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=1"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q1-2",
+    "result": {
+      "sender": {
+        "bytes": 4933550080,
+        "seconds": 4.788000106811523,
+        "gbps": 8.243191261389345,
+        "cpu_seconds": 0.8712266659412015,
+        "cores": 0.1819604524865765,
+        "cpu_seconds_per_TiB": 194.16522262825956
+      },
+      "receiver": {
+        "bytes": 5044699136,
+        "seconds": 4.775000095367432,
+        "gbps": 8.451851786799708,
+        "cpu_seconds": 3.1329004762741404,
+        "cores": 0.6561047986812798,
+        "cpu_seconds_per_TiB": 682.827738476332
+      },
+      "combined_cpu_seconds_per_TiB": 876.9929611045916,
+      "linux_host": {
+        "bytes": 5044699136,
+        "seconds": 4.775000095367432,
+        "gbps": 8.451851786799708,
+        "cpu_seconds": 5.105800952547725,
+        "cores": 1.0692776650415623,
+        "cpu_seconds_per_TiB": 1112.8290042857375
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.33816027641296387,
+        "receiver": 0.4041602611541748
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q1-2",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q1-2",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=1"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q1-3",
+    "result": {
+      "sender": {
+        "bytes": 4686086144,
+        "seconds": 4.916999816894531,
+        "gbps": 7.624301514755197,
+        "cpu_seconds": 0.6857729474317151,
+        "cores": 0.13946979316034105,
+        "cpu_seconds_per_TiB": 160.90513630032626
+      },
+      "receiver": {
+        "bytes": 4651483136,
+        "seconds": 4.7190001010894775,
+        "gbps": 7.885540218447735,
+        "cpu_seconds": 3.8531591474076716,
+        "cores": 0.816520251084142,
+        "cpu_seconds_per_TiB": 910.8048255527833
+      },
+      "combined_cpu_seconds_per_TiB": 1071.7099618531097,
+      "linux_host": {
+        "bytes": 4651483136,
+        "seconds": 4.7190001010894775,
+        "gbps": 7.885540218447735,
+        "cpu_seconds": 5.915695118062104,
+        "cores": 1.2535908013005435,
+        "cpu_seconds_per_TiB": 1398.3444373573238
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.40346598625183105,
+        "receiver": 0.5694658756256104
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q1-3",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q1-3",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=1"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q20-1",
+    "result": {
+      "sender": {
+        "bytes": 2209349632,
+        "seconds": 4.648000001907349,
+        "gbps": 3.8026671791624325,
+        "cpu_seconds": 0.4991545563373684,
+        "cores": 0.10739125562231838,
+        "cpu_seconds_per_TiB": 248.41076794779894
+      },
+      "receiver": {
+        "bytes": 2254438400,
+        "seconds": 4.891999959945679,
+        "gbps": 3.686734944331494,
+        "cpu_seconds": 5.881123755929187,
+        "cores": 1.202192110401099,
+        "cpu_seconds_per_TiB": 2868.2814993010247
+      },
+      "combined_cpu_seconds_per_TiB": 3116.6922672488236,
+      "linux_host": {
+        "bytes": 2254438400,
+        "seconds": 4.891999959945679,
+        "gbps": 3.686734944331494,
+        "cpu_seconds": 7.3079564838308215,
+        "cores": 1.4938586556963034,
+        "cpu_seconds_per_TiB": 3564.1617572043665
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.34763598442077637,
+        "receiver": 0.4266359806060791
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q20-1",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q20-1",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q20-2",
+    "result": {
+      "measurement_valid": false,
+      "reason": "Full copy and SHA-256 verification passed; sender progress sample gaps left less than four seconds in the requested five-second CPU window.",
+      "verified_size": 10737418255,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q20-2",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q20-2",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q20-3",
+    "result": {
+      "sender": {
+        "bytes": 3133145088,
+        "seconds": 4.603999853134155,
+        "gbps": 5.44421405377261,
+        "cpu_seconds": 0.5107462209012954,
+        "cores": 0.11093532519415848,
+        "cpu_seconds_per_TiB": 179.23568585267628
+      },
+      "receiver": {
+        "bytes": 3133145088,
+        "seconds": 4.604000091552734,
+        "gbps": 5.444213771843471,
+        "cpu_seconds": 2.9847463828001493,
+        "cores": 0.6482941623473167,
+        "cpu_seconds_per_TiB": 1047.4342112085171
+      },
+      "combined_cpu_seconds_per_TiB": 1226.6698970611933,
+      "linux_host": {
+        "bytes": 3133145088,
+        "seconds": 4.604000091552734,
+        "gbps": 5.444213771843471,
+        "cpu_seconds": 4.156008488215775,
+        "cores": 0.9026951358756662,
+        "cpu_seconds_per_TiB": 1458.4641086142385
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3927927017211914,
+        "receiver": 0.31179285049438477
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q20-3",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q20-3",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q20-4",
+    "result": {
+      "sender": {
+        "bytes": 4612685824,
+        "seconds": 4.582000017166138,
+        "gbps": 8.053576266641466,
+        "cpu_seconds": 0.7203595921491283,
+        "cores": 0.1572151002728835,
+        "cpu_seconds_per_TiB": 171.70988399576365
+      },
+      "receiver": {
+        "bytes": 4948230144,
+        "seconds": 4.808000087738037,
+        "gbps": 8.233327876377698,
+        "cpu_seconds": 3.8586001421174823,
+        "cores": 0.8025374525175586,
+        "cpu_seconds_per_TiB": 857.3925625388813
+      },
+      "combined_cpu_seconds_per_TiB": 1029.102446534645,
+      "linux_host": {
+        "bytes": 4948230144,
+        "seconds": 4.808000087738037,
+        "gbps": 8.233327876377698,
+        "cpu_seconds": 5.806184570221376,
+        "cores": 1.2076090815865486,
+        "cpu_seconds_per_TiB": 1290.151682963435
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.33596158027648926,
+        "receiver": 0.4039616584777832
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q20-4",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q20-4",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q4-1",
+    "result": {
+      "sender": {
+        "bytes": 3688890368,
+        "seconds": 4.549999952316284,
+        "gbps": 6.485961154565874,
+        "cpu_seconds": 0.536262779930909,
+        "cores": 0.11785995286833176,
+        "cpu_seconds_per_TiB": 159.83862442547834
+      },
+      "receiver": {
+        "bytes": 3912237056,
+        "seconds": 4.783999919891357,
+        "gbps": 6.542202544332559,
+        "cpu_seconds": 4.580544027623707,
+        "cores": 0.9574715937135151,
+        "cpu_seconds_per_TiB": 1287.33544205563
+      },
+      "combined_cpu_seconds_per_TiB": 1447.1740664811084,
+      "linux_host": {
+        "bytes": 3912237056,
+        "seconds": 4.783999919891357,
+        "gbps": 6.542202544332559,
+        "cpu_seconds": 5.109573237918994,
+        "cores": 1.0680546244731188,
+        "cpu_seconds_per_TiB": 1436.0160459727008
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.33695387840270996,
+        "receiver": 0.4009537696838379
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q4-1",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q4-1",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=4"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q4-2",
+    "result": {
+      "sender": {
+        "bytes": 4016046080,
+        "seconds": 4.792999982833862,
+        "gbps": 6.703185636358816,
+        "cpu_seconds": 0.6337434456262673,
+        "cores": 0.13222270976340925,
+        "cpu_seconds_per_TiB": 173.50604888799185
+      },
+      "receiver": {
+        "bytes": 3881828352,
+        "seconds": 4.5340001583099365,
+        "gbps": 6.8492778411317286,
+        "cpu_seconds": 5.420592702724473,
+        "cores": 1.1955431216272867,
+        "cpu_seconds_per_TiB": 1535.3601874262608
+      },
+      "combined_cpu_seconds_per_TiB": 1708.8662363142528,
+      "linux_host": {
+        "bytes": 3881828352,
+        "seconds": 4.5340001583099365,
+        "gbps": 6.8492778411317286,
+        "cpu_seconds": 6.9402114682552565,
+        "cores": 1.5307038433898605,
+        "cpu_seconds_per_TiB": 1965.785840231557
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.35178470611572266,
+        "receiver": 0.3187844753265381
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q4-2",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q4-2",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=4"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-stress-q4-3",
+    "result": {
+      "sender": {
+        "bytes": 4969201664,
+        "seconds": 4.789999961853027,
+        "gbps": 8.299293033109166,
+        "cpu_seconds": 0.8072976910425921,
+        "cores": 0.16853814143461626,
+        "cpu_seconds_per_TiB": 178.62692206851173
+      },
+      "receiver": {
+        "bytes": 4985978880,
+        "seconds": 4.792999982833862,
+        "gbps": 8.322101227385424,
+        "cpu_seconds": 4.786439532127819,
+        "cores": 0.9986312433278657,
+        "cpu_seconds_per_TiB": 1055.509068105249
+      },
+      "combined_cpu_seconds_per_TiB": 1234.1359901737608,
+      "linux_host": {
+        "bytes": 4985978880,
+        "seconds": 4.792999982833862,
+        "gbps": 8.322101227385424,
+        "cpu_seconds": 6.785476591085171,
+        "cores": 1.4157055321066905,
+        "cpu_seconds_per_TiB": 1496.338149731593
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3595571517944336,
+        "receiver": 0.3555572032928467
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/candidate.jar",
+      "out": "/work/results/linux-stress-q4-3",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-stress-q4-3",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=4"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "linux-writer1-0",
+    "result": {
+      "sender": {
+        "bytes": 8041529344,
+        "seconds": 59.782999992370605,
+        "gbps": 1.0760957924528707,
+        "cpu_seconds": 2.7749765620174283,
+        "cores": 0.046417485947034536,
+        "cpu_seconds_per_TiB": 379.4202403825775
+      },
+      "receiver": {
+        "bytes": 8041529344,
+        "seconds": 59.75800013542175,
+        "gbps": 1.0765459788850407,
+        "cpu_seconds": 24.318825725828475,
+        "cores": 0.406955146937948,
+        "cpu_seconds_per_TiB": 3325.092841868082
+      },
+      "combined_cpu_seconds_per_TiB": 3704.5130822506594,
+      "linux_host": {
+        "bytes": 8041529344,
+        "seconds": 59.75800013542175,
+        "gbps": 1.0765459788850407,
+        "cpu_seconds": 28.776477177485503,
+        "cores": 0.4815502043621462,
+        "cpu_seconds_per_TiB": 3934.583822253102
+      },
+      "startup_seconds_to_first_progress": {
+        "sender": 2.3624236583709717,
+        "receiver": 2.4444236755371094
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/work/before.jar",
+      "out": "/work/results/linux-writer1-0",
+      "source": "/data/source.bin",
+      "destination": "/data/linux-writer1-0",
+      "java": "/opt/java/openjdk/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 1,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.35",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {
+        "cpu.max": "max 100000",
+        "cpuset.cpus.effective": "0-3"
+      }
+    }
+  },
+  {
+    "name": "mac-buffered-1",
+    "result": {
+      "sender": {
+        "bytes": 8027897856,
+        "seconds": 59.638999938964844,
+        "gbps": 1.0768655227909028,
+        "cpu_seconds": 5.617906057190904,
+        "cores": 0.0941985288643392,
+        "cpu_seconds_per_TiB": 769.4359276155968
+      },
+      "receiver": {
+        "bytes": 8027897856,
+        "seconds": 59.843000173568726,
+        "gbps": 1.0731945701540193,
+        "cpu_seconds": 8.760785073589606,
+        "cores": 0.14639615407282075,
+        "cpu_seconds_per_TiB": 1199.8888413432987
+      },
+      "combined_cpu_seconds_per_TiB": 1969.3247689588957,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-buffered-1",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-buffered-1",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": false,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-buffered-2",
+    "result": {
+      "sender": {
+        "bytes": 8024752128,
+        "seconds": 59.617000102996826,
+        "gbps": 1.076840782211262,
+        "cpu_seconds": 6.044419329432349,
+        "cores": 0.10138751226981829,
+        "cpu_seconds_per_TiB": 828.1762763333144
+      },
+      "receiver": {
+        "bytes": 8024752128,
+        "seconds": 59.83699989318848,
+        "gbps": 1.0728816140280448,
+        "cpu_seconds": 8.780000000000001,
+        "cores": 0.1467319554067327,
+        "cpu_seconds_per_TiB": 1202.991935188815
+      },
+      "combined_cpu_seconds_per_TiB": 2031.1682115221292,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-buffered-2",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-buffered-2",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": false,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-buffered-3",
+    "result": {
+      "sender": {
+        "bytes": 8023703552,
+        "seconds": 59.63599991798401,
+        "gbps": 1.0763570411207743,
+        "cpu_seconds": 6.318462836425071,
+        "cores": 0.10595048033259616,
+        "cpu_seconds_per_TiB": 865.8374917887161
+      },
+      "receiver": {
+        "bytes": 8023703552,
+        "seconds": 59.61899995803833,
+        "gbps": 1.0766639571475305,
+        "cpu_seconds": 9.22556880718599,
+        "cores": 0.15474209251546028,
+        "cpu_seconds_per_TiB": 1264.2067482441005
+      },
+      "combined_cpu_seconds_per_TiB": 2130.0442400328166,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-buffered-3",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-buffered-3",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": false,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-controlqueue-1",
+    "result": {
+      "sender": {
+        "bytes": 7967080448,
+        "seconds": 59.65399980545044,
+        "gbps": 1.068438726520674,
+        "cpu_seconds": 5.099096094882388,
+        "cores": 0.08547785750347113,
+        "cpu_seconds_per_TiB": 703.7101588296123
+      },
+      "receiver": {
+        "bytes": 8049917952,
+        "seconds": 59.954999923706055,
+        "gbps": 1.0741279909590435,
+        "cpu_seconds": 9.573332932209372,
+        "cores": 0.15967530555235812,
+        "cpu_seconds_per_TiB": 1307.5898336230784
+      },
+      "combined_cpu_seconds_per_TiB": 2011.2999924526907,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.36360883712768555,
+        "receiver": 0.396608829498291
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-controlqueue-1",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-controlqueue-1",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-controlqueue-2",
+    "result": {
+      "sender": {
+        "bytes": 8007974912,
+        "seconds": 59.742999792099,
+        "gbps": 1.0723231093004544,
+        "cpu_seconds": 4.996027930533992,
+        "cores": 0.08362532761862948,
+        "cpu_seconds_per_TiB": 685.9650364393887
+      },
+      "receiver": {
+        "bytes": 8007974912,
+        "seconds": 59.71600008010864,
+        "gbps": 1.0728079444379865,
+        "cpu_seconds": 9.439415346861882,
+        "cores": 0.15807179540155009,
+        "cpu_seconds_per_TiB": 1296.051379697662
+      },
+      "combined_cpu_seconds_per_TiB": 1982.0164161370508,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3745839595794678,
+        "receiver": 0.4125840663909912
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-controlqueue-2",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-controlqueue-2",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-controlqueue-3",
+    "result": {
+      "sender": {
+        "bytes": 8019509248,
+        "seconds": 59.89900016784668,
+        "gbps": 1.0710708660282193,
+        "cpu_seconds": 4.9558423494915615,
+        "cores": 0.08273664561352427,
+        "cpu_seconds_per_TiB": 679.468795431546
+      },
+      "receiver": {
+        "bytes": 8019509248,
+        "seconds": 59.72099995613098,
+        "gbps": 1.0742632245127657,
+        "cpu_seconds": 9.69,
+        "cores": 0.1622544834667528,
+        "cpu_seconds_per_TiB": 1328.5435983263599
+      },
+      "combined_cpu_seconds_per_TiB": 2008.012393757906,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3723158836364746,
+        "receiver": 0.3963158130645752
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-controlqueue-3",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-controlqueue-3",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-highrate-1-after",
+    "result": {
+      "sender": {
+        "bytes": 4163895296,
+        "seconds": 4.849999904632568,
+        "gbps": 6.868281035672231,
+        "cpu_seconds": 0.6745194630957629,
+        "cores": 0.13907618069259817,
+        "cpu_seconds_per_TiB": 178.11254609294957
+      },
+      "receiver": {
+        "bytes": 3840933888,
+        "seconds": 4.575999975204468,
+        "gbps": 6.714919421000874,
+        "cpu_seconds": 3.1790882564214487,
+        "cores": 0.6947308290313963,
+        "cpu_seconds_per_TiB": 910.0506818360298
+      },
+      "combined_cpu_seconds_per_TiB": 1088.1632279289793,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3760678768157959,
+        "receiver": 0.3390679359436035
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-highrate-1-after",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-highrate-1-after",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-highrate-1-before",
+    "result": {
+      "sender": {
+        "bytes": 4899995648,
+        "seconds": 4.5970001220703125,
+        "gbps": 8.527292613241402,
+        "cpu_seconds": 1.0492372266141685,
+        "cores": 0.22824389792307256,
+        "cpu_seconds_per_TiB": 235.43868481364828
+      },
+      "receiver": {
+        "bytes": 5193596928,
+        "seconds": 4.858000040054321,
+        "gbps": 8.552650284361754,
+        "cpu_seconds": 3.921583882794879,
+        "cores": 0.8072424558380672,
+        "cpu_seconds_per_TiB": 830.2198145539114
+      },
+      "combined_cpu_seconds_per_TiB": 1065.6584993675597,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.367048978805542,
+        "receiver": 0.41704893112182617
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-highrate-1-before",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-highrate-1-before",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-highrate-2-after",
+    "result": {
+      "sender": {
+        "bytes": 3836739584,
+        "seconds": 4.848999977111816,
+        "gbps": 6.329947786529389,
+        "cpu_seconds": 0.7372949400081856,
+        "cores": 0.15205092668351314,
+        "cpu_seconds_per_TiB": 211.2899095419577
+      },
+      "receiver": {
+        "bytes": 3590324224,
+        "seconds": 4.5899999141693115,
+        "gbps": 6.257645823332909,
+        "cpu_seconds": 3.1024279163327364,
+        "cores": 0.6759102340624351,
+        "cpu_seconds_per_TiB": 950.0968033868328
+      },
+      "combined_cpu_seconds_per_TiB": 1161.3867129287905,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.376878023147583,
+        "receiver": 0.33087801933288574
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-highrate-2-after",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-highrate-2-after",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-highrate-2-before",
+    "result": {
+      "sender": {
+        "bytes": 3725590528,
+        "seconds": 4.828999996185303,
+        "gbps": 6.172028214442829,
+        "cpu_seconds": 0.6857767069809522,
+        "cores": 0.1420121572836375,
+        "cpu_seconds_per_TiB": 202.3892474807934
+      },
+      "receiver": {
+        "bytes": 3511681024,
+        "seconds": 4.601999998092651,
+        "gbps": 6.10461716724112,
+        "cpu_seconds": 2.9116833482632583,
+        "cores": 0.6326995544263444,
+        "cpu_seconds_per_TiB": 911.6516209580454
+      },
+      "combined_cpu_seconds_per_TiB": 1114.0408684388387,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.37123918533325195,
+        "receiver": 0.34323906898498535
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-highrate-2-before",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-highrate-2-before",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-highrate-3-after",
+    "result": {
+      "sender": {
+        "bytes": 4073717760,
+        "seconds": 4.882999897003174,
+        "gbps": 6.6741230324418375,
+        "cpu_seconds": 0.6945334840162748,
+        "cores": 0.1422349987028524,
+        "cpu_seconds_per_TiB": 187.45717954590717
+      },
+      "receiver": {
+        "bytes": 3992977408,
+        "seconds": 4.83299994468689,
+        "gbps": 6.609521959361311,
+        "cpu_seconds": 3.4352317427454464,
+        "cores": 0.710786629849217,
+        "cpu_seconds_per_TiB": 945.930031481368
+      },
+      "combined_cpu_seconds_per_TiB": 1133.3872110272753,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.37592101097106934,
+        "receiver": 0.3599209785461426
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-highrate-3-after",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-highrate-3-after",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-highrate-3-before",
+    "result": {
+      "sender": {
+        "bytes": 4711251968,
+        "seconds": 4.863000154495239,
+        "gbps": 7.750362851450923,
+        "cpu_seconds": 0.8704620295491118,
+        "cores": 0.17899691587393388,
+        "cpu_seconds_per_TiB": 203.14836258546393
+      },
+      "receiver": {
+        "bytes": 4377804800,
+        "seconds": 4.609999895095825,
+        "gbps": 7.597058394135171,
+        "cpu_seconds": 3.725223735707735,
+        "cores": 0.8080745814486187,
+        "cpu_seconds_per_TiB": 935.6120248846644
+      },
+      "combined_cpu_seconds_per_TiB": 1138.7603874701283,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.37938976287841797,
+        "receiver": 0.33038997650146484
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-highrate-3-before",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-highrate-3-before",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=20"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-mapped-1",
+    "result": {
+      "sender": {
+        "bytes": 7530872832,
+        "seconds": 59.70300006866455,
+        "gbps": 1.0091114782625632,
+        "cpu_seconds": 3.4879205712379404,
+        "cores": 0.05842119436588572,
+        "cpu_seconds_per_TiB": 509.2383459908653
+      },
+      "receiver": {
+        "bytes": 7500464128,
+        "seconds": 59.87899994850159,
+        "gbps": 1.0020827514755704,
+        "cpu_seconds": 33.699953892114785,
+        "cores": 0.5628008804605644,
+        "cpu_seconds_per_TiB": 4940.159772456053
+      },
+      "combined_cpu_seconds_per_TiB": 5449.3981184469185,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3727529048919678,
+        "receiver": 0.42275309562683105
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/mapped.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-mapped-1",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-mapped-1",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.fileReceiveMmap=true"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "e1bd60350c35cb4b0888bb29be2bad4dcb972f64d6bee83a1ab98066074edfc9",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-mapped-2",
+    "result": {
+      "sender": {
+        "bytes": 7513047040,
+        "seconds": 59.675999879837036,
+        "gbps": 1.0071783705514032,
+        "cpu_seconds": 3.3388866849863903,
+        "cores": 0.05595024283982736,
+        "cpu_seconds_per_TiB": 488.6359308578212
+      },
+      "receiver": {
+        "bytes": 7504658432,
+        "seconds": 59.640000104904175,
+        "gbps": 1.0066610890408627,
+        "cpu_seconds": 39.45908158067098,
+        "cores": 0.661621085031257,
+        "cpu_seconds_per_TiB": 5781.171709869171
+      },
+      "combined_cpu_seconds_per_TiB": 6269.807640726992,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.39671897888183594,
+        "receiver": 0.3867189884185791
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/mapped.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-mapped-2",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-mapped-2",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.fileReceiveMmap=true"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "e1bd60350c35cb4b0888bb29be2bad4dcb972f64d6bee83a1ab98066074edfc9",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-original-1",
+    "result": {
+      "sender": {
+        "bytes": 8021606400,
+        "seconds": 59.7960000038147,
+        "gbps": 1.0731963876497772,
+        "cpu_seconds": 47.14123836601132,
+        "cores": 0.7883677564219,
+        "cpu_seconds_per_TiB": 6461.591001422051
+      },
+      "receiver": {
+        "bytes": 8022654976,
+        "seconds": 59.77999997138977,
+        "gbps": 1.073623951801884,
+        "cpu_seconds": 35.37707424128618,
+        "cores": 0.5917877928775069,
+        "cpu_seconds_per_TiB": 4848.457848598993
+      },
+      "combined_cpu_seconds_per_TiB": 11310.048850021045,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-send-cpu/baseline.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-original-1",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-original-1",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": false,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-original-2",
+    "result": {
+      "sender": {
+        "bytes": 8021606400,
+        "seconds": 59.76300001144409,
+        "gbps": 1.0737889862910406,
+        "cpu_seconds": 46.227725396407344,
+        "cores": 0.7735174838538081,
+        "cpu_seconds_per_TiB": 6336.3769131063045
+      },
+      "receiver": {
+        "bytes": 8021606400,
+        "seconds": 59.8510000705719,
+        "gbps": 1.0722101740043122,
+        "cpu_seconds": 34.75842553532546,
+        "cores": 0.5807492856316666,
+        "cpu_seconds_per_TiB": 4764.294224069206
+      },
+      "combined_cpu_seconds_per_TiB": 11100.671137175512,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-send-cpu/baseline.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-original-2",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-original-2",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": false,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-original-3",
+    "result": {
+      "sender": {
+        "bytes": 8016363520,
+        "seconds": 59.75200009346008,
+        "gbps": 1.0732847111342,
+        "cpu_seconds": 44.304829190517985,
+        "cores": 0.7414785968874571,
+        "cpu_seconds_per_TiB": 6076.77966949334
+      },
+      "receiver": {
+        "bytes": 8016363520,
+        "seconds": 59.75200009346008,
+        "gbps": 1.0732847111342,
+        "cpu_seconds": 33.63788405672908,
+        "cores": 0.5629582943519037,
+        "cpu_seconds_per_TiB": 4613.718497405985
+      },
+      "combined_cpu_seconds_per_TiB": 10690.498166899324,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-send-cpu/baseline.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-original-3",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-original-3",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": false,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "9a7fddd90c92436a95cfba59c2e9bbb9c26113744a746b501421476981be41cb",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-queue-1",
+    "result": {
+      "sender": {
+        "bytes": 8005877760,
+        "seconds": 59.61500000953674,
+        "gbps": 1.074344075647979,
+        "cpu_seconds": 4.987945817640148,
+        "cores": 0.0836693083425684,
+        "cpu_seconds_per_TiB": 685.0347444240781
+      },
+      "receiver": {
+        "bytes": 8029995008,
+        "seconds": 59.742000102996826,
+        "gbps": 1.0752897451248464,
+        "cpu_seconds": 9.6974756411555,
+        "cores": 0.1623225808382175,
+        "cpu_seconds_per_TiB": 1327.8323606555587
+      },
+      "combined_cpu_seconds_per_TiB": 2012.8671050796368,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3720881938934326,
+        "receiver": 0.42108821868896484
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-queue-1",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-queue-1",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-queue-2",
+    "result": {
+      "sender": {
+        "bytes": 8005877760,
+        "seconds": 59.681999921798706,
+        "gbps": 1.0731380008029354,
+        "cpu_seconds": 5.047745527181619,
+        "cores": 0.08457735219656978,
+        "cpu_seconds_per_TiB": 693.2475198310404
+      },
+      "receiver": {
+        "bytes": 8022654976,
+        "seconds": 59.954999923706055,
+        "gbps": 1.07049019914389,
+        "cpu_seconds": 9.266618617192805,
+        "cores": 0.1545595634890295,
+        "cpu_seconds_per_TiB": 1269.9978934964793
+      },
+      "combined_cpu_seconds_per_TiB": 1963.2454133275196,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.36601901054382324,
+        "receiver": 0.40501904487609863
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-queue-2",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-queue-2",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-queue-3",
+    "result": {
+      "sender": {
+        "bytes": 8022654976,
+        "seconds": 59.931999921798706,
+        "gbps": 1.0709010193510287,
+        "cpu_seconds": 5.038920104908632,
+        "cores": 0.08407728945277289,
+        "cpu_seconds_per_TiB": 690.5882483237059
+      },
+      "receiver": {
+        "bytes": 8022654976,
+        "seconds": 59.95300006866455,
+        "gbps": 1.0705259075357834,
+        "cpu_seconds": 9.280000000000001,
+        "cores": 0.15478791702452852,
+        "cpu_seconds_per_TiB": 1271.8318232910733
+      },
+      "combined_cpu_seconds_per_TiB": 1962.4200716147793,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.37200093269348145,
+        "receiver": 0.3430008888244629
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-queue-3",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-queue-3",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "limit_delay": null,
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-queue1-0",
+    "result": {
+      "sender": {
+        "bytes": 8026849280,
+        "seconds": 59.895999908447266,
+        "gbps": 1.0721048874407997,
+        "cpu_seconds": 4.440302265494848,
+        "cores": 0.0741335360004337,
+        "cpu_seconds_per_TiB": 608.229182017443
+      },
+      "receiver": {
+        "bytes": 8023703552,
+        "seconds": 59.6029999256134,
+        "gbps": 1.0769529804894196,
+        "cpu_seconds": 8.77250000351304,
+        "cores": 0.1471821890586283,
+        "cpu_seconds_per_TiB": 1202.1214014223326
+      },
+      "combined_cpu_seconds_per_TiB": 1810.3505834397756,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-queue1-0",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-queue1-0",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=1"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-queue4-stress-1",
+    "result": {
+      "sender": {
+        "bytes": 4087349248,
+        "seconds": 4.8480000495910645,
+        "gbps": 6.7448006702801475,
+        "cpu_seconds": 0.7028506690407227,
+        "cores": 0.14497744675147212,
+        "cpu_seconds_per_TiB": 189.06935432017568
+      },
+      "receiver": {
+        "bytes": 3803185152,
+        "seconds": 4.605999946594238,
+        "gbps": 6.605619098736023,
+        "cpu_seconds": 3.121938935368309,
+        "cores": 0.6777983003835527,
+        "cpu_seconds_per_TiB": 902.5614119362449
+      },
+      "combined_cpu_seconds_per_TiB": 1091.6307662564207,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3711118698120117,
+        "receiver": 0.3481118679046631
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-queue4-stress-1",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-queue4-stress-1",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=4"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-queue4-stress-2",
+    "result": {
+      "sender": {
+        "bytes": 4087349248,
+        "seconds": 4.834000110626221,
+        "gbps": 6.764334554341587,
+        "cpu_seconds": 0.6698827248663943,
+        "cores": 0.13857730855111924,
+        "cpu_seconds_per_TiB": 180.20085893009346
+      },
+      "receiver": {
+        "bytes": 3808428032,
+        "seconds": 4.611999988555908,
+        "gbps": 6.606119759670651,
+        "cpu_seconds": 3.1246955691130722,
+        "cores": 0.6775142187481802,
+        "cpu_seconds_per_TiB": 902.1147524995343
+      },
+      "combined_cpu_seconds_per_TiB": 1082.3156114296278,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.3753840923309326,
+        "receiver": 0.35738396644592285
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-queue4-stress-2",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-queue4-stress-2",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=4"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-queue4-stress-3",
+    "result": {
+      "sender": {
+        "bytes": 4415553536,
+        "seconds": 4.609999895095825,
+        "gbps": 7.662565963521726,
+        "cpu_seconds": 1.048127932911766,
+        "cores": 0.22735964354940172,
+        "cpu_seconds_per_TiB": 260.99306468318406
+      },
+      "receiver": {
+        "bytes": 4686086144,
+        "seconds": 4.823999881744385,
+        "gbps": 7.7712873281505725,
+        "cpu_seconds": 3.109712963912993,
+        "cores": 0.6446337147895003,
+        "cpu_seconds_per_TiB": 729.6420632911235
+      },
+      "combined_cpu_seconds_per_TiB": 990.6351279743076,
+      "startup_seconds_to_first_progress": {
+        "sender": 0.36913013458251953,
+        "receiver": 0.4371299743652344
+      },
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/candidate.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-queue4-stress-3",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-queue4-stress-3",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "1G",
+      "limit_delay": null,
+      "warmup": 1,
+      "duration": 5,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [
+        "-Dfdt.wQueueM=4"
+      ],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "09b32397de8f1c6ab35ddded42de16e02f738f7a28f8afb3cda8bf1b2e12996b",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-sendfile-1",
+    "result": {
+      "sender": {
+        "bytes": 8022654976,
+        "seconds": 59.63000011444092,
+        "gbps": 1.0763246635053567,
+        "cpu_seconds": 4.334432491846027,
+        "cores": 0.07268878892382115,
+        "cpu_seconds_per_TiB": 594.0376270513578
+      },
+      "receiver": {
+        "bytes": 8022654976,
+        "seconds": 59.83699989318848,
+        "gbps": 1.072601232056523,
+        "cpu_seconds": 9.119216352163694,
+        "cores": 0.1524009620877028,
+        "cpu_seconds_per_TiB": 1249.7962888101422
+      },
+      "combined_cpu_seconds_per_TiB": 1843.8339158615,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-sendfile-1",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-sendfile-1",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-sendfile-2",
+    "result": {
+      "sender": {
+        "bytes": 8021606400,
+        "seconds": 59.85199999809265,
+        "gbps": 1.0721922609444137,
+        "cpu_seconds": 4.551057693953346,
+        "cores": 0.07603852325901185,
+        "cpu_seconds_per_TiB": 623.8078264699116
+      },
+      "receiver": {
+        "bytes": 8021606400,
+        "seconds": 59.62299990653992,
+        "gbps": 1.0763103383021997,
+        "cpu_seconds": 8.593837207084439,
+        "cores": 0.14413627661398165,
+        "cpu_seconds_per_TiB": 1177.9465938896435
+      },
+      "combined_cpu_seconds_per_TiB": 1801.754420359555,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-sendfile-2",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-sendfile-2",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-sendfile-3",
+    "result": {
+      "sender": {
+        "bytes": 8018460672,
+        "seconds": 59.83699989318848,
+        "gbps": 1.0720404681134794,
+        "cpu_seconds": 4.545760614945301,
+        "cores": 0.07596905966307924,
+        "cpu_seconds_per_TiB": 623.3262040770086
+      },
+      "receiver": {
+        "bytes": 8018460672,
+        "seconds": 59.611000061035156,
+        "gbps": 1.076104834851282,
+        "cpu_seconds": 8.91,
+        "cores": 0.14946905757120554,
+        "cpu_seconds_per_TiB": 1221.7617575519812
+      },
+      "combined_cpu_seconds_per_TiB": 1845.08796162899,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-sendfile-3",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-sendfile-3",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-sendfile-profile",
+    "result": {
+      "sender": {
+        "bytes": 8019509248,
+        "seconds": 59.82800006866455,
+        "gbps": 1.072341945416329,
+        "cpu_seconds": 3.8722389861194926,
+        "cores": 0.06472285521286567,
+        "cpu_seconds_per_TiB": 530.9017870174206
+      },
+      "receiver": {
+        "bytes": 8019509248,
+        "seconds": 59.817999839782715,
+        "gbps": 1.072521216955372,
+        "cpu_seconds": 8.04,
+        "cores": 0.1344077037268788,
+        "cpu_seconds_per_TiB": 1102.3210041841003
+      },
+      "combined_cpu_seconds_per_TiB": 1633.222791201521,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": true,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-sendfile-profile",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-profile",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": "xctrace/sample",
+      "writers": 4,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": "profile",
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "mac-writer1-0",
+    "result": {
+      "sender": {
+        "bytes": 7990149120,
+        "seconds": 59.617000102996826,
+        "gbps": 1.0721974076113705,
+        "cpu_seconds": 4.510000000000001,
+        "cores": 0.07564956291340282,
+        "cpu_seconds_per_TiB": 620.613879265092
+      },
+      "receiver": {
+        "bytes": 7990149120,
+        "seconds": 59.62299990653992,
+        "gbps": 1.0720895134461126,
+        "cpu_seconds": 8.26,
+        "cores": 0.1385371419242187,
+        "cpu_seconds_per_TiB": 1136.645375328084
+      },
+      "combined_cpu_seconds_per_TiB": 1757.259254593176,
+      "verified_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "verified_size": 10737418255,
+      "profiled": false,
+      "durability": "nosync"
+    },
+    "config": {
+      "jar": "/private/tmp/fdt-receiver-cpu/before.jar",
+      "out": "/private/tmp/fdt-receiver-cpu/results/mac-writer1-0",
+      "source": "/private/tmp/fdt-receiver-cpu/data/source.bin",
+      "destination": "/private/tmp/fdt-receiver-cpu/data/mac-writer1-0",
+      "java": "/tmp/fdt-cpu-tuning/jdk-21.0.12.1+1/Contents/Home/bin/java",
+      "streams": 4,
+      "block": "1M",
+      "mode": "bio",
+      "sendfile": true,
+      "limit": "128M",
+      "warmup": 10,
+      "duration": 60,
+      "timeout": 300,
+      "write_mode": "nosync",
+      "external_profiler": null,
+      "writers": 1,
+      "jvm_arg": [],
+      "receiver_jvm_arg": [],
+      "jfr_settings": null,
+      "send_buffer": null,
+      "receive_buffer": null,
+      "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+      "source_size": 10737418255,
+      "source_sha256": "fe3a31176aecd7264e4de2170cfcad0329fb1599436b6ba6588f0be515c81544",
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273",
+      "cgroup": {}
+    }
+  },
+  {
+    "name": "startup-4-0-after",
+    "result": {
+      "mode": "after",
+      "trial": 0,
+      "streams": 4,
+      "seconds_to_first_file_data": 0.20967116695828736,
+      "jar_sha256": "77ba6cf60eba54e7dd9e8b5263e6a78b84877d606c19083f80dbfe84d323c7d5"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-4-0-before",
+    "result": {
+      "mode": "before",
+      "trial": 0,
+      "streams": 4,
+      "seconds_to_first_file_data": 2.2571745831519365,
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-4-1-after",
+    "result": {
+      "mode": "after",
+      "trial": 1,
+      "streams": 4,
+      "seconds_to_first_file_data": 0.2194129580166191,
+      "jar_sha256": "77ba6cf60eba54e7dd9e8b5263e6a78b84877d606c19083f80dbfe84d323c7d5"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-4-1-before",
+    "result": {
+      "mode": "before",
+      "trial": 1,
+      "streams": 4,
+      "seconds_to_first_file_data": 2.2559973751194775,
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-4-2-after",
+    "result": {
+      "mode": "after",
+      "trial": 2,
+      "streams": 4,
+      "seconds_to_first_file_data": 0.21542633301578462,
+      "jar_sha256": "77ba6cf60eba54e7dd9e8b5263e6a78b84877d606c19083f80dbfe84d323c7d5"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-4-2-before",
+    "result": {
+      "mode": "before",
+      "trial": 2,
+      "streams": 4,
+      "seconds_to_first_file_data": 2.238220167113468,
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-64-0-after",
+    "result": {
+      "mode": "after",
+      "trial": 0,
+      "streams": 64,
+      "seconds_to_first_file_data": 0.2220953330397606,
+      "jar_sha256": "77ba6cf60eba54e7dd9e8b5263e6a78b84877d606c19083f80dbfe84d323c7d5"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-64-0-before",
+    "result": {
+      "mode": "before",
+      "trial": 0,
+      "streams": 64,
+      "seconds_to_first_file_data": 5.272284624865279,
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-64-1-after",
+    "result": {
+      "mode": "after",
+      "trial": 1,
+      "streams": 64,
+      "seconds_to_first_file_data": 0.22200708300806582,
+      "jar_sha256": "77ba6cf60eba54e7dd9e8b5263e6a78b84877d606c19083f80dbfe84d323c7d5"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-64-1-before",
+    "result": {
+      "mode": "before",
+      "trial": 1,
+      "streams": 64,
+      "seconds_to_first_file_data": 5.262923042057082,
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-64-2-after",
+    "result": {
+      "mode": "after",
+      "trial": 2,
+      "streams": 64,
+      "seconds_to_first_file_data": 0.2177360828500241,
+      "jar_sha256": "77ba6cf60eba54e7dd9e8b5263e6a78b84877d606c19083f80dbfe84d323c7d5"
+    },
+    "config": {}
+  },
+  {
+    "name": "startup-64-2-before",
+    "result": {
+      "mode": "before",
+      "trial": 2,
+      "streams": 64,
+      "seconds_to_first_file_data": 5.2875556668732315,
+      "jar_sha256": "0290ef7ea46c28f42cc176e17418095c49b587dfd830c0ade6afa761b95ab273"
+    },
+    "config": {}
+  }
+]

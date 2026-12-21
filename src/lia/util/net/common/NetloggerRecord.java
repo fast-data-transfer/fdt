@@ -141,7 +141,7 @@ public class NetloggerRecord {
     public String toULMString() {
         String ulm = Utils.joinString(" ",
                 "DATE=" + toULMDate(completed),
-                "HOST=" + host.getHostName(),
+                "HOST=" + host.getHostAddress(),
                 "PROG=fdt",
                 //XXX what about NL.EVNT=FTP_INFO?
                 "START=" + toULMDate(start),

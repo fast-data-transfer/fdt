@@ -7,6 +7,9 @@ import lia.util.net.copy.monitoring.jmx.DBPoolJMX;
 
 import javax.management.ObjectName;
 import java.lang.management.ManagementFactory;
+import java.nio.ByteBuffer;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -24,13 +27,53 @@ public class DirectByteBufferPool extends AbstractBPool {
     ;
     //the list of ByteBuffer-s
     private static DirectByteBufferPool _theInstance;
+    private static final ConcurrentHashMap<Integer, DirectByteBufferPool> pools = new ConcurrentHashMap<>();
+    private static final AtomicLong allocatedBytes = new AtomicLong();
+    private static final long memoryBudget = Long.getLong("fdt.payloadMemoryBytes", 0L);
     //used for double checked locking
     private static volatile boolean initialized = false;
 
     private DirectByteBufferPool(int bufferSize, int maxPollIter, boolean trackAllocations) {
-        super(bufferSize, maxPollIter, trackAllocations, Config.getInstance().isGenTest());
+        super(bufferSize, maxPollIter, trackAllocations, false, 0);
     }
 
+    public static DirectByteBufferPool forSize(int bufferSize) {
+        if (bufferSize <= 0 || bufferSize > Integer.MAX_VALUE - 4096) {
+            throw new IllegalArgumentException("Invalid payload buffer size " + bufferSize);
+        }
+        if (memoryBudget > 0 && memoryBudget < bufferSize + 4096L) {
+            throw new IllegalArgumentException("Payload memory budget cannot fit a " + bufferSize + "-byte buffer");
+        }
+        return pools.computeIfAbsent(bufferSize,
+                size -> new DirectByteBufferPool(size, Config.getMaxTakePollIter(), Boolean.getBoolean("fdt.trackBuffers")));
+    }
+
+    @Override
+    protected boolean reserveAllocation() {
+        if (memoryBudget <= 0) return true;
+        long bytes = bufferSize + 4096L;
+        long current;
+        do {
+            current = allocatedBytes.get();
+            if (current > memoryBudget - bytes) return false;
+        } while (!allocatedBytes.compareAndSet(current, current + bytes));
+        return true;
+    }
+
+    @Override
+    protected void releaseAllocation() {
+        if (memoryBudget > 0) allocatedBytes.addAndGet(-(bufferSize + 4096L));
+    }
+
+    public static void recycle(ByteBuffer buffer) {
+        forSize(buffer.capacity()).put(buffer);
+    }
+
+    public synchronized void prepare(int buffers) {
+        if (!preallocate(buffers)) {
+            throw new IllegalStateException("Cannot allocate " + buffers + " payload buffers of " + bufferSize + " bytes");
+        }
+    }
 
     public static final DirectByteBufferPool getInstance() {
         //double checked locking
@@ -53,12 +96,7 @@ public class DirectByteBufferPool extends AbstractBPool {
 
         synchronized (DirectByteBufferPool.class) {
             if (!initialized) {
-                int mMax = maxTakePollIter;
-                if (maxTakePollIter < 0) {
-                    mMax = 0;
-                }
-
-                _theInstance = new DirectByteBufferPool(buffSize, mMax, Config.TRACK_ALLOCATIONS);
+                _theInstance = forSize(buffSize);
 
                 initialized = true;
 

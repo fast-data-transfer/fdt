@@ -69,7 +69,6 @@ public class dCacheFileInputStream extends FileInputStream {
 
     protected void finalize() throws IOException {
         close();
-        super.finalize();
     }
 
     /**

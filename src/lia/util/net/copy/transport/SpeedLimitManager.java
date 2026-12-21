@@ -54,7 +54,7 @@ public class SpeedLimitManager {
 
         public void run() {
             try {
-                final long now = System.currentTimeMillis();
+                final long now = System.nanoTime();
                 double newAvailable;
 
                 final long rateLimit = speedLimiter.getRateLimit();
@@ -64,7 +64,7 @@ public class SpeedLimitManager {
                 if (lastUpdate == 0) {
                     newAvailable = rateLimit;
                 } else {
-                    newAvailable = rateLimit * ((now - lastUpdate) / 1000D);
+                    newAvailable = rateLimit * ((now - lastUpdate) / 1_000_000_000D);
                 }
                 lastUpdate = now;
                 if (logger.isLoggable(Level.FINER)) {

@@ -17,6 +17,13 @@ import java.nio.channels.FileChannel;
  * @author ramiro
  */
 public interface FileChannelProvider {
+    default boolean usesDirectIO() {
+        return false;
+    }
+
+    default boolean supportsPositionalReads() {
+        return false;
+    }
 
     /**
      * @param fileName

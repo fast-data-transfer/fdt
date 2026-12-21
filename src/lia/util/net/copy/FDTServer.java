@@ -15,8 +15,6 @@ import java.util.Iterator;
 import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -47,43 +45,46 @@ public class FDTServer extends AbstractFDTCloseable {
     final AtomicBoolean hasToRun;
 
     UUID fdtSessionID;
+    private final InetAddress peer;
+    private volatile boolean closed;
+    volatile boolean sessionAttached;
 
     public FDTServer(int port) throws Exception {
+        this(port, null);
+    }
+
+    FDTServer(int port, InetAddress peer) throws Exception {
+        this.peer = peer;
         hasToRun = new AtomicBoolean(true);
 
-        // We are not very happy to welcome new clients ... so the priority will be lower
+        ServerSocketChannel channel = ServerSocketChannel.open();
+        Selector selector = null;
+        try {
+            channel.configureBlocking(false);
+            channel.socket().setReuseAddress(true);
+            if (config.getTcpReceiveBuffer() > 0) {
+                channel.socket().setReceiveBufferSize(config.getTcpReceiveBuffer());
+            }
+            String listen = config.getListenAddress();
+            channel.bind(listen == null ? new InetSocketAddress(port) : new InetSocketAddress(listen, port));
+            selector = Selector.open();
+            channel.register(selector, SelectionKey.OP_ACCEPT);
+        } catch (Exception failure) {
+            Utils.closeIgnoringExceptions(channel);
+            Utils.closeIgnoringExceptions(selector);
+            throw failure;
+        }
+        ssc = channel;
+        ss = channel.socket();
+        sel = selector;
         executor = Utils.getStandardExecService("[ Acceptable ServersThreadPool ] ",
-                5,
-                10,
-                new ArrayBlockingQueue<Runnable>(65500),
-                Thread.NORM_PRIORITY - 2);
-        ssc = ServerSocketChannel.open();
-        ssc.configureBlocking(false);
-
-        ss = ssc.socket();
-
-        String listenIP = config.getListenAddress();
-        if (listenIP == null) {
-            ss.bind(new InetSocketAddress(port));
-        }
-        else
-        {
-            ss.bind(new InetSocketAddress(InetAddress.getByName(listenIP), port));
-        }
-
-        sel = Selector.open();
-        ssc.register(sel, SelectionKey.OP_ACCEPT);
+                5, 10, new ArrayBlockingQueue<Runnable>(65500), Thread.NORM_PRIORITY - 2);
 
         if (config.isGSIModeEnabled()) {
             FDTGSIServer gsiServer = new FDTGSIServer(config.getGSIPort());
             gsiServer.start();
             logger.log(Level.INFO, "FDT started in GSI mode on port: " + config.getGSIPort());
         }
-        // Monitoring & Nice Prnting
-        final ScheduledExecutorService monitoringService = Utils.getMonitoringExecService();
-
-        monitoringService.scheduleWithFixedDelay(new FDTServerMonitorTask(), 10, 10, TimeUnit.SECONDS);
-
         // in SSH mode this is a ACK message for the client to inform it that the server started ok
         // (the server stdout is piped to client through the SSH channel)
         System.out.println("READY");
@@ -153,6 +154,7 @@ public class FDTServer extends AbstractFDTCloseable {
                         }
                     }
                 }
+                if (closed) return;
                 final int count = sel.select(2000);
 
                 if (count == 0)
@@ -170,8 +172,9 @@ public class FDTServer extends AbstractFDTCloseable {
                         final ServerSocketChannel ssc = (ServerSocketChannel) sk.channel();
                         final SocketChannel sc = ssc.accept();
 
+                        if (sc == null) continue;
                         try {
-                            executor.execute(new AcceptableTask(sc));
+                            executor.execute(new AcceptableTask(sc, peer));
                         } catch (Throwable t) {
                             StringBuilder sb = new StringBuilder();
                             sb.append("[ FDTServer ] got exception in while sumbiting the AcceptableTask for SocketChannel: ").append(sc);
@@ -213,17 +216,16 @@ public class FDTServer extends AbstractFDTCloseable {
         logger.info(" \n\n FDTServer finishes @ " + new Date().toString() + "!\n\n");
     }
 
+    void closeListener() {
+        closed = true;
+        Utils.closeIgnoringExceptions(ssc);
+        sel.wakeup();
+    }
+
     @Override
     protected void internalClose() {
         // TODO Auto-generated method stub
 
-    }
-
-    static final class FDTServerMonitorTask implements Runnable {
-
-        public void run() {
-            // TODO Later
-        }
     }
 
 }

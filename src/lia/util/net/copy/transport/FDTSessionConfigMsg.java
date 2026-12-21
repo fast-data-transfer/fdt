@@ -23,6 +23,10 @@ public class FDTSessionConfigMsg implements Serializable {
     public String destinationIP;
     public int destinationPort;
     public boolean recursive;
+    public UUID runId;
+    public UUID sessionLogId;
+    public boolean backupDestination;
+    public String sourceFileList;
 
     //future? use
     public String dirOffset;
@@ -45,6 +49,12 @@ public class FDTSessionConfigMsg implements Serializable {
         this.sourceIP = config.getSourceIP();
         this.fileLists = config.getFileList();
         this.destinationPort = config.getDestinationPort();
+        this.remappedFileLists = config.getRemappedFileList();
+        this.recursive = config.isRecursive();
+        this.backupDestination = config.getConfigMap().containsKey("-backupDestination");
+        this.sourceFileList = (String) config.getConfigMap().get("-sourceFileList");
+        String run = (String) config.getConfigMap().get("-runId");
+        this.runId = run == null ? null : UUID.fromString(run);
     }
 
     @Override

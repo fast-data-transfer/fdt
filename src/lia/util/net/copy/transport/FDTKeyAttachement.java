@@ -4,7 +4,7 @@
 package lia.util.net.copy.transport;
 
 import lia.util.net.common.DirectByteBufferPool;
-import lia.util.net.common.HeaderBufferPool;
+import lia.util.net.common.Config;
 import lia.util.net.copy.transport.internal.FDTSelectionKey;
 
 import java.nio.ByteBuffer;
@@ -21,9 +21,7 @@ public abstract class FDTKeyAttachement {
 
     private static final AtomicInteger SEQ = new AtomicInteger(0);
 
-    private static final HeaderBufferPool headerPool = HeaderBufferPool.getInstance();
-
-    private static final DirectByteBufferPool payloadPool = DirectByteBufferPool.getInstance();
+    private final DirectByteBufferPool payloadPool;
 
     /*
      * int - version 32 bits ( 4 bytes ) int - headerSize 32 bits ( 4 bytes ) int - buffer size 32 bits ( 4 bytes ) long
@@ -34,25 +32,25 @@ public abstract class FDTKeyAttachement {
     private final ByteBuffer[] _array = new ByteBuffer[2];
     public FDTSelectionKey fdtSelectionKey;
     protected boolean useFixedSizeBlocks;
-    private ByteBuffer header;
+    private final ByteBuffer header;
     private ByteBuffer payload;
 
-    public FDTKeyAttachement(FDTSelectionKey fdtSelectionKey, boolean useFixedSizeBlocks) {
-        this.header = null;
+    public FDTKeyAttachement(FDTSelectionKey fdtSelectionKey, boolean useFixedSizeBlocks, DirectByteBufferPool payloadPool) {
+        this.payloadPool = payloadPool;
+        this.header = ByteBuffer.allocateDirect(Config.HEADER_SIZE);
         this.payload = null;
         this.seq = SEQ.getAndIncrement();
         this.fdtSelectionKey = fdtSelectionKey;
         this.useFixedSizeBlocks = useFixedSizeBlocks;
+        setArray();
     }
 
     /**
      * This MUST stay synchronized
      *
-     * @param header
      * @param payload
      */
-    public synchronized void setBuffers(ByteBuffer header, ByteBuffer payload) {
-        this.header = header;
+    public synchronized void setPayload(ByteBuffer payload) {
         this.payload = payload;
         setArray();
     }
@@ -69,37 +67,11 @@ public abstract class FDTKeyAttachement {
      * This MUST stay synchronized
      */
     public synchronized void recycleBuffers() {
-        if (this.header != null) {
-            headerPool.put(this.header);
-            this.header = null;
-        }
-
         if (this.payload != null) {
             payloadPool.put(this.payload);
             this.payload = null;
         }
 
-        setArray();
-    }
-
-    public synchronized void recycleAndSetPayload(ByteBuffer bb) {
-        if (this.payload != null) {
-            payloadPool.put(this.payload);
-        }
-        this.payload = bb;
-        setArray();
-    }
-
-    public synchronized void setPayload(ByteBuffer bb) {
-        this.payload = bb;
-        setArray();
-    }
-
-    public synchronized void recycleHeader() {
-        if (this.header != null) {
-            headerPool.put(this.header);
-            this.header = null;
-        }
         setArray();
     }
 
@@ -115,36 +87,16 @@ public abstract class FDTKeyAttachement {
 
         recycleBuffers();
 
-        ByteBuffer _header = null;
-        ByteBuffer _payload = null;
-
-        try {
-            _header = headerPool.poll(2, TimeUnit.SECONDS);
-            if (_header != null) {
-                _payload = payloadPool.poll(2, TimeUnit.SECONDS);
-            }
-        } finally {
-            if (_header == null) {
-                return false;
-            }
-
-            if (_payload == null) {
-                // do not loose header buffers if payload buffers not available
-                if (_header != null) {
-                    headerPool.put(_header);
-                    header = null;
-                }
-                return false;
-            }
-        }
-
-        setBuffers(_header, _payload);
+        ByteBuffer nextPayload = payloadPool.poll(2, TimeUnit.SECONDS);
+        if (nextPayload == null) return false;
+        header.clear();
+        setPayload(nextPayload);
 
         return true;
     }
 
     public synchronized boolean hasBuffers() {
-        return ((header != null) && (payload != null));
+        return payload != null;
     }
 
     public synchronized boolean hasHeader() {

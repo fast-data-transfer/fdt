@@ -5,8 +5,9 @@ package lia.util.net.copy.monitoring;
 
 import lia.util.net.common.Utils;
 import lia.util.net.copy.FDTSession;
-import lia.util.net.copy.disk.DiskReaderManager;
-import lia.util.net.copy.disk.DiskWriterManager;
+import lia.util.net.copy.FDTReaderSession;
+import lia.util.net.copy.FDTSessionManager;
+import lia.util.net.copy.FDTWriterSession;
 import lia.util.net.copy.monitoring.base.AbstractAccountableMonitoringTask;
 import lia.util.net.copy.transport.TCPTransportProvider;
 
@@ -29,9 +30,6 @@ public class ConsoleReportingTask extends AbstractAccountableMonitoringTask {
 
     private static final Logger logger = Logger.getLogger(ConsoleReportingTask.class.getName());
 
-    private static final DiskWriterManager diskWriterManager = DiskWriterManager.getInstance();
-
-    private static final DiskReaderManager diskReaderManager = DiskReaderManager.getInstance();
     private static final ConsoleReportingTask thisInstace = new ConsoleReportingTask();
     // private final DateFormat dateFormat = new SimpleDateFormat("dd/MM/yy HH:mm:ss");
     private final DateFormat dateFormat = new SimpleDateFormat("dd/MM HH:mm:ss");
@@ -151,8 +149,14 @@ public class ConsoleReportingTask extends AbstractAccountableMonitoringTask {
     private void reportStatus() {
         StringBuilder sb = new StringBuilder(8192);
 
-        boolean shouldReport = (reportStatus(diskWriterManager.getSessions(), oldWriterSessions, "Net In: ", sb)
-                || reportStatus(diskReaderManager.getSessions(), oldReaderSessions, "Net Out: ", sb));
+        Set<FDTSession> readers = new TreeSet<>();
+        Set<FDTSession> writers = new TreeSet<>();
+        for (FDTSession session : FDTSessionManager.getInstance().sessions()) {
+            if (session instanceof FDTReaderSession) readers.add(session);
+            else if (session instanceof FDTWriterSession) writers.add(session);
+        }
+        boolean shouldReport = reportStatus(writers, oldWriterSessions, "Net In: ", sb);
+        shouldReport |= reportStatus(readers, oldReaderSessions, "Net Out: ", sb);
 
         if (shouldReport) {
             logger.info(sb.toString());

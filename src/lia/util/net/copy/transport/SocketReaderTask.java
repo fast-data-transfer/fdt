@@ -36,13 +36,10 @@ public class SocketReaderTask extends SocketTask {
 
     private final FileBlockConsumer fileBlockConsumer;
 
-    private final boolean isNetTest;
-
     SocketReaderTask(BlockingQueue<FDTSelectionKey> readyChannelsQueue, FileBlockConsumer fileBlockConsumer, TCPSessionReader master) {
         super(readyChannelsQueue);
         this.fileBlockConsumer = fileBlockConsumer;
         this.master = master;
-        isNetTest = master.isNetTest();
     }
 
     private boolean setAttachementBuffers(FDTReaderKeyAttachement attach) throws InterruptedException {
@@ -58,11 +55,6 @@ public class SocketReaderTask extends SocketTask {
 
             addAndGetUtilBytes(attach.payloadSize);
             master.addAndGetUtilBytes(attach.payloadSize);
-
-            if (isNetTest) {
-                attach.header().clear();
-                return false;
-            }
 
             if (!master.localLoop()) {
                 final FileBlock fileBlock = attach.toFileBlock();
@@ -82,7 +74,7 @@ public class SocketReaderTask extends SocketTask {
                 } finally {
                     if (!offered) {
                         if (!offered && fileBlock != null && fileBlock.buff != null) {
-                            DirectByteBufferPool.getInstance().put(fileBlock.buff);
+                            DirectByteBufferPool.recycle(fileBlock.buff);
                         }
                         recycleBuffers();
                         return false;
@@ -92,7 +84,6 @@ public class SocketReaderTask extends SocketTask {
                 attach.recyclePaylod();
             }
 
-            attach.recycleHeader();
             return true;
         }
 
@@ -127,26 +118,11 @@ public class SocketReaderTask extends SocketTask {
             }
         }
 
-        final ByteBuffer bpl = attach.payload();
         for (; ; ) {
             if (isClosed() || Thread.currentThread().isInterrupted())
                 break;
 
-            if (isNetTest) {
-                attach.isHeaderProcessed = true;
-                bpl.clear();
-                // attach.header.clear();
-                count = sc.read(bpl);
-                if (isBlocking) {
-                    while (count >= 0) {
-                        addAndGetTotalBytes(count);
-                        master.addAndGetTotalBytes(count);
-                        bpl.clear();
-                        count = sc.read(bpl);
-                        continue;
-                    }
-                }
-            } else if (attach.useFixedSizeBlocks) {
+            if (attach.useFixedSizeBlocks) {
                 count = sc.read(attach.asArray());
             } else {// parse the header first
                 if (attach.isHeaderRead()) {
@@ -302,7 +278,7 @@ public class SocketReaderTask extends SocketTask {
                 try {
                     if (!readData()) {
                         if (!isClosed()) {
-                            if (readyChannelsQueue.offer(fdtSelectionKeyRef.getAndSet(null))) {
+                            if (!readyChannelsQueue.offer(fdtSelectionKeyRef.getAndSet(null))) {
                                 throw new FDTProcolException(" Unable to add selection key in the selection queue");
                             }
                         } else {

@@ -77,3 +77,81 @@ We obtained good results on OpenSolaris using these setting for the TCP buffers:
 This page will include other settings or operating systems in the near future.
 
 For further comments and suggestions please send an email to: support-fdt@monalisa.cern.ch
+
+### FDT on 400 Gb/s Linux hosts
+
+Measure memory-to-memory first. Run the listener normally and start a client with
+`-nettest -P 4 -bs 1M`. Add `-genb` to initialize the payload once with random
+bytes on each sending stream. Set `-reportDelay 1` for one-second console samples.
+The Coordinator can stop a benchmark after a configured duration. Use received
+payload bytes for throughput and discard the warmup interval.
+
+See the [CPU benchmark procedure](nettest-cpu-benchmark.md) for repeatable local
+and Docker tests, and the [CPU investigation results](nettest-cpu-results.md) for
+measured bottlenecks. Linux link-status tests can opt into a kernel-discard
+receiver with `-Dfdt.nettestSkipRxCopy=true` and the documented JVM module option.
+This avoids the receive copy but does not measure application payload handling.
+For normal receive behavior and real file copies, use the separate
+[sender copy-avoidance guide](sender-zero-copy.md) and
+[sender CPU measurements](sender-cpu-results.md). Receiver profiles, rejected
+copy-avoidance experiments and startup measurements are recorded in the
+[receiver CPU report](receiver-cpu-results.md). The combined RAM-sendfile/discard
+[CPU profile and repeated comparison](zero-copy-hotspots.md) includes exact
+Docker commands, original/revised JARs and iperf results.
+
+Compare the same two hosts, file durability settings, JVM, route, and affinity.
+For each TCP configuration, run at least three trials with 10 seconds of warmup
+and 60 seconds of measurement. Compare against `iperf3` and report each endpoint's
+process CPU and kernel/softirq CPU per TiB. For disk tests, use `fio` to establish
+storage limits, then check FDT checksums and exact lengths with a dataset larger
+than page cache. At 400 Gb/s, 50 ms of RTT corresponds to 2.5 GB in flight before
+protocol overhead.
+
+`-dataBind ADDRESS` selects the local IP of outgoing data sockets. Keep
+`-FDT_LISTEN ADDRESS` for the listener. `-tcpSendBuffer` and `-tcpReceiveBuffer`
+set explicit local socket buffers. Omit the flags for kernel autotuning and use
+`ss -tinm` to confirm the effective window and queue sizes. The sender's
+`-readDepth N` allows multiple outstanding reads when one regular file is
+scheduled on a partition. Compare depths before increasing them.
+
+Pin the JVM before startup with `./fdt --numa-node N ...`. Set `FDT_JAR` to an
+absolute path if the JAR is outside `target/`. For a remote SSH launch, set
+`-remote '/absolute/path/to/fdt --numa-node N'`. Use the same launcher in the
+agent service's start command. Compare CPU placement and memory locality
+against the NIC and NVMe PCIe nodes, then inspect IRQ and RSS placement separately.
+
+Buffered I/O is the default. To test direct I/O on a Linux JDK 21+ host, specify
+`-diskIO direct` on each endpoint that should use it and choose an I/O block
+size that is a multiple of the filesystem alignment. The filesystem must report
+`STATX_DIOALIGN`, and this build accepts alignments up to 4 KiB. Run
+`mvn test -Dfdt.test.direct=true` from the checkout on the target filesystem.
+Keep sync and final-flush settings equal across runs. Try `-sendfile` separately
+with immutable buffered files and compare it to the ordinary TCP sender.
+
+Payload pools reuse memory by block size. Set `-Dfdt.payloadMemoryBytes=BYTES`
+before `-jar` to reject allocations above a process-wide pool budget. Reserve
+enough space for every block size used by a long-lived agent. Enable
+`-Dfdt.trackBuffers=true` when diagnosing buffer ownership.
+
+#### Experimental Linux transports
+
+Build the two shared libraries with `make -C native` on Linux using the
+liburing and rdma-core development packages. Start both peers with the
+same FDT build and add `-Djna.library.path=/absolute/path/to/fdt/native`
+before `-jar`.
+
+- For routed TCP, add
+  `--add-opens=java.base/sun.nio.ch=ALL-UNNAMED` to each JVM, use `-nbio`
+  on both peers, and specify `-nettest -transport uring` on the client.
+  The transmitter waits for the reuse notification before releasing its
+  direct buffer and logs how many requests the kernel reported copying.
+  This prototype has one outstanding submission per socket.
+- For RDMA, use `-nettest -transport rdma -P 1` with no rate limit. The
+  receiver opens an RDMA listener on the control connection's local
+  address, or the address supplied by `-dataBind`. Its port and session ID
+  are associated through the TCP control session. The benchmark uses one
+  reliable-connected queue pair with 16 receive buffers and event-driven
+  completion waits.
+
+Use these modes to compare the network paths in isolation. The normal
+file-transfer path uses TCP, including the optional `-sendfile` path.

@@ -990,7 +990,6 @@ public final class Utils {
     public static int drainFileBlockQueue(Queue<FileBlock> fileBlockQueue) {
         final boolean isInterrupted = Thread.interrupted();
         int status = 0;
-        final DirectByteBufferPool bPool = DirectByteBufferPool.getInstance();
         try {
             if (fileBlockQueue == null) {
                 return status;
@@ -1002,7 +1001,7 @@ public final class Utils {
                     if (fb == null) {
                         return status;
                     }
-                    bPool.put(fb.buff);
+                    if (fb.buff != null) DirectByteBufferPool.recycle(fb.buff);
                     status++;
                 } catch (Throwable t) {
                     logger.log(Level.WARNING, " Got exception draining fileBlockQueue", t);
@@ -1704,22 +1703,23 @@ public final class Utils {
     }
 
     public static ArrayBlockingQueue<Integer> getTransportPortsValue(Map<String, Object> configMap, String key, int defaultPortNo) {
-        ArrayBlockingQueue<Integer> transportPorts = new ArrayBlockingQueue<>(10);
-        int i = 0;
-        Object obj = configMap.get(key);
-        if (obj == null || obj.toString().isEmpty()) {
-            transportPorts.add(defaultPortNo);
-            return transportPorts;
+        Object value = configMap.get(key);
+        if (value == null || value.toString().trim().isEmpty()) {
+            ArrayBlockingQueue<Integer> ports = new ArrayBlockingQueue<>(1);
+            ports.add(defaultPortNo);
+            return ports;
         }
-        String tp = obj.toString();
-        StringTokenizer stk = new StringTokenizer(tp, ",");
-        String s[] = new String[10];
-        while (stk.hasMoreTokens()) {
-            s[i] = stk.nextToken();
-            transportPorts.add(Integer.parseInt(s[i]));
-            i++;
+        String[] values = value.toString().split(",", -1);
+        ArrayBlockingQueue<Integer> ports = new ArrayBlockingQueue<>(values.length);
+        Set<Integer> unique = new HashSet<>();
+        for (String item : values) {
+            int port = Integer.parseInt(item.trim());
+            if (port < 1 || port > 65535 || !unique.add(port)) {
+                throw new IllegalArgumentException("Invalid or duplicate transfer port: " + item);
+            }
+            ports.add(port);
         }
-        return transportPorts;
+        return ports;
     }
 
     private static void initLocalProps(String level, Properties localProps) {
@@ -1814,23 +1814,19 @@ public final class Utils {
             logger.log(Level.INFO, "FDT started in GSI mode on port: " + config.getGSIPort());
         }
         waitForTask(executor, ss, sel);
-
-        int transferPort = getFDTTransferPort(config);
-        if (transferPort > 0) {
-            final FDTServer theServer = new FDTServer(transferPort);
-            theServer.doWork();
-        } else {
-            logger.warning("There are no free transfer ports at this moment, please try again later");
-            waitForTask(executor, ss, sel);
-        }
     }
 
     public static int getFDTTransferPort(Config config) throws Exception {
-        ControlChannel cc = new ControlChannel(config.getHostName(), config.getPort(), UUID.randomUUID(), FDTSessionManager.getInstance());
-        int transferPort = cc.sendTransferPortMessage(new CtrlMsg(CtrlMsg.REMOTE_TRANSFER_PORT, "rtp"));
-        // wait for remote config
-        logger.log(Level.INFO, "Got transfer port: " + config.getHostName() + ":" + transferPort);
-        return transferPort;
+        try (ControlChannel.Request request = ControlChannel.request(
+                config.getHostName(), config.getPort(), FDTSessionManager.getInstance())) {
+            if (config.getConfigMap().containsKey("-backupDestination") && !config.isPullMode()
+                    && !request.channel.remoteConf.containsKey("fdt.coordinator.v1")) {
+                throw new IOException("Receiver lacks destination backup support");
+            }
+            int transferPort = request.channel.sendTransferPortMessage(new CtrlMsg(CtrlMsg.REMOTE_TRANSFER_PORT, "rtp"));
+            if (transferPort <= 0) throw new IOException("No available FDT transfer port");
+            return transferPort;
+        }
     }
 
     private static void waitForTask(ExecutorService executor, ServerSocket ss, Selector sel) throws Exception {
@@ -1854,6 +1850,7 @@ public final class Utils {
                         final ServerSocketChannel ssc = (ServerSocketChannel) sk.channel();
                         final SocketChannel sc = ssc.accept();
 
+                        if (sc == null) continue;
                         try {
                             executor.execute(new AcceptableTask(sc));
                         } catch (Throwable t) {
@@ -1875,7 +1872,4 @@ public final class Utils {
 
     }
 
-    public static boolean isTransferPort(int localPort) {
-        return Config.getInstance().getRemoteTransferPorts().contains(localPort);
-    }
 }

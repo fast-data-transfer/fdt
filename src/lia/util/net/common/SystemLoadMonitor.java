@@ -7,11 +7,18 @@ import oshi.software.os.OperatingSystem;
 public class SystemLoadMonitor implements Runnable {
 
     private static final long MONITOR_INTERVAL_MS = 1000;
+    private static final long THROTTLE_INTERVAL = Math.max(1L, Long.getLong("sleepEvery", 999999L));
+    private static final double CORE_THRESHOLD = Double.parseDouble(System.getProperty("cputh", "0.999"));
+    private static final double LOAD_THRESHOLD = Double.parseDouble(System.getProperty("scputh", "0.5"));
+    private static final long SWITCH_THRESHOLD = Long.getLong("ctxth", 100000L);
+    private static final double CPU_SCALE = Double.parseDouble(System.getProperty("cpuscl", "1000.0"));
+    private static final double SWITCH_SCALE = Double.parseDouble(System.getProperty("ctxscl", "0.0001"));
 
     private volatile double cpuLoad = 0.0;
     private volatile double[] perCoreLoads = new double[0];
     private volatile double[] systemLoadAverage = new double[3]; // 1, 5, 15-minute averages
     private volatile long contextSwitches = 0;
+    private volatile long throttleNanos;
 
     private final SystemInfo systemInfo;
     private final CentralProcessor processor;
@@ -22,7 +29,7 @@ public class SystemLoadMonitor implements Runnable {
     private long[][] prevProcTicks;
     private long prevContextSwitches = 0;
 
-    private static SystemLoadMonitor instance = new SystemLoadMonitor();
+    private static final SystemLoadMonitor instance = new SystemLoadMonitor();
 
     private SystemLoadMonitor() {
         systemInfo = new SystemInfo();
@@ -38,6 +45,20 @@ public class SystemLoadMonitor implements Runnable {
         return instance;
     }
 
+    public static long throttleIntervalNanos() {
+        return THROTTLE_INTERVAL;
+    }
+
+    public static void sleepIfBusy() throws InterruptedException {
+        long delay = instance.throttleNanos;
+        if (delay > 1) {
+            java.util.concurrent.locks.LockSupport.parkNanos(delay);
+            if (Thread.interrupted()) {
+                throw new InterruptedException();
+            }
+        }
+    }
+
     private void startMonitoring() {
         monitorThread = new Thread(this, "SystemLoadMonitor");
         monitorThread.setDaemon(true);
@@ -51,6 +72,14 @@ public class SystemLoadMonitor implements Runnable {
             perCoreLoads = calculatePerCoreCpuLoad();
             systemLoadAverage = getSystemLoadAverage();
             contextSwitches = calculateContextSwitches();
+            double maxLoad = 0;
+            for (double load : perCoreLoads) {
+                maxLoad = Math.max(maxLoad, load);
+            }
+            double perCpuLoad = systemLoadAverage[0] / Runtime.getRuntime().availableProcessors();
+            double delay = (Math.max(0, maxLoad - CORE_THRESHOLD) + Math.max(0, perCpuLoad - LOAD_THRESHOLD))
+                    * CPU_SCALE + Math.max(0, contextSwitches - SWITCH_THRESHOLD) * SWITCH_SCALE;
+            throttleNanos = (long) Math.min(9999, delay);
 
             try {
                 Thread.sleep(MONITOR_INTERVAL_MS);

@@ -7,6 +7,7 @@ import lia.util.net.copy.transport.gui.ServerSessionManager;
 
 import java.io.IOException;
 import java.net.Socket;
+import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
@@ -30,8 +31,14 @@ public final class AcceptableTask implements Runnable {
     final SocketChannel sc;
 
     final Socket s;
+    private final InetAddress controlPeer;
 
     public AcceptableTask(final SocketChannel sc) throws IOException {
+        this(sc, null);
+    }
+
+    public AcceptableTask(final SocketChannel sc, InetAddress controlPeer) throws IOException {
+        this.controlPeer = controlPeer;
 
         if (sc == null) {
             throw new NullPointerException("SocketChannel cannot be null in AcceptableTask");
@@ -117,6 +124,13 @@ public final class AcceptableTask implements Runnable {
 
             firstByte.flip();
             final byte firstB = firstByte.get();
+            // A reserved listener's control connection belongs to its requester.
+            // Data may come from -dataBind on another interface; its UUID cookie
+            // and the configured source-address filter still apply.
+            if (firstB != 1 && controlPeer != null && !controlPeer.equals(s.getInetAddress())) {
+                Utils.closeIgnoringExceptions(sc);
+                return;
+            }
 
             switch (firstB) {
 

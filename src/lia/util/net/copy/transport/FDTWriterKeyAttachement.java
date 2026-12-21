@@ -4,13 +4,11 @@
 package lia.util.net.copy.transport;
 
 import lia.util.net.common.Config;
-import lia.util.net.common.HeaderBufferPool;
-import lia.util.net.common.Utils;
+import lia.util.net.common.DirectByteBufferPool;
 import lia.util.net.copy.FileBlock;
 import lia.util.net.copy.transport.internal.FDTSelectionKey;
 
 import java.nio.ByteBuffer;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 
@@ -21,16 +19,14 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 class FDTWriterKeyAttachement extends FDTKeyAttachement implements Comparable<FDTWriterKeyAttachement> {
 
-    private static final HeaderBufferPool hbp = Utils.getHeaderBufferPool();
     private static AtomicLong SEQ = new AtomicLong(0L);
     final AtomicLong lastOperation = new AtomicLong(0L);
-    final AtomicBoolean connectCookieSent;
     volatile int payloadSize;
     FileBlock fileBlock;
+    final FrameWriteState frameWriteState = new FrameWriteState();
 
-    public FDTWriterKeyAttachement(FDTSelectionKey fdtSelectionKey, boolean useFixedSizeBlocks, boolean connectCookieSent) {
-        super(fdtSelectionKey, useFixedSizeBlocks);
-        this.connectCookieSent = new AtomicBoolean(connectCookieSent);
+    public FDTWriterKeyAttachement(FDTSelectionKey fdtSelectionKey, boolean useFixedSizeBlocks, DirectByteBufferPool pool) {
+        super(fdtSelectionKey, useFixedSizeBlocks, pool);
     }
 
     public static final boolean fromFileBlock(FileBlock fileBlock, FDTWriterKeyAttachement wsa) throws InterruptedException {
@@ -38,9 +34,8 @@ class FDTWriterKeyAttachement extends FDTKeyAttachement implements Comparable<FD
 
         wsa.recycleBuffers();
 
-        ByteBuffer header = hbp.take();
-
-        if (header == null) return false;
+        ByteBuffer header = wsa.header();
+        header.clear();
 
         long seq = SEQ.getAndIncrement();
 
@@ -55,7 +50,7 @@ class FDTWriterKeyAttachement extends FDTKeyAttachement implements Comparable<FD
         header.putInt(Config.HEADER_SIZE);
 
         //payload size()
-        header.putInt(fileBlock.buff.limit());
+        header.putInt(fileBlock.length);
 
         //the tstamp - future use for MUX streams?
         header.putLong(0L);
@@ -75,17 +70,41 @@ class FDTWriterKeyAttachement extends FDTKeyAttachement implements Comparable<FD
         header.flip();
 
         //if used fixed size ... than increase the limit to the buffer capacity
-        if (wsa.useFixedSizeBlocks) {
+        if (wsa.useFixedSizeBlocks && fileBlock.buff != null) {
+            int dataLength = fileBlock.buff.limit();
             fileBlock.buff.limit(fileBlock.buff.capacity());
+            fileBlock.buff.position(dataLength);
+            while (fileBlock.buff.remaining() >= Long.BYTES) {
+                fileBlock.buff.putLong(0);
+            }
+            while (fileBlock.buff.hasRemaining()) {
+                fileBlock.buff.put((byte) 0);
+            }
+            fileBlock.buff.position(0);
         }
-        wsa.setBuffers(header, fileBlock.buff);
-        wsa.payloadSize = fileBlock.buff.limit();
-
-        //keep the reference to the FileBlock to recycle it
-        wsa.setBuffers(header, fileBlock.buff);
+        wsa.setPayload(fileBlock.buff);
+        wsa.payloadSize = fileBlock.buff == null ? fileBlock.length : fileBlock.buff.limit();
+        wsa.fileBlock = fileBlock;
 
         return true;
     }
+
+    @Override
+    public synchronized boolean hasBuffers() {
+        return fileBlock != null || super.hasBuffers();
+    }
+
+    @Override
+    public synchronized void recycleBuffers() {
+        super.recycleBuffers();
+        fileBlock = null;
+        rangeSent = 0;
+        rangeAllowance = 0;
+        frameWriteState.reset();
+    }
+
+    int rangeSent;
+    int rangeAllowance;
 
     public synchronized boolean isHeaderWritten() {
         return !header().hasRemaining();

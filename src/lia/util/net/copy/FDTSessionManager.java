@@ -80,14 +80,22 @@ public class FDTSessionManager extends AbstractFDTCloseable implements ControlCh
                 }
             }
 
-            fdtSessionMap.put(fdtSession.sessionID(), fdtSession);
-            inited.set(true);
+            if (controlChannel.remoteConf.containsKey("-coord") || controlChannel.remoteConf.containsKey("-ls")
+                    || controlChannel.remoteConf.containsKey("fdt.portProbe")) {
+                fdtSession.markCommandOnly();
+            } else {
+                AgentTransferPorts.attach(fdtSession);
+                inited.set(true);
+            }
+            if (fdtSessionMap.putIfAbsent(fdtSession.sessionID(), fdtSession) != null) {
+                throw new java.io.IOException("Session ID is already active");
+            }
 
         } catch (Throwable t) {
             logger.log(Level.WARNING, " Got exception instantiate Session/RemoteConn ", t);
 
             //close the session
-            Utils.closeIgnoringExceptions(fdtSession, "Exception instantiate Session/RemoteConn", t);
+            if (fdtSession != null) fdtSession.closeRequest();
 
             //and the control channel
             Utils.closeIgnoringExceptions(controlChannel, "Exception instantiate Session/RemoteConn", t);
@@ -126,6 +134,34 @@ public class FDTSessionManager extends AbstractFDTCloseable implements ControlCh
         return fdtSession;
     }
 
+    boolean claimDispatch(UUID id) throws java.io.IOException {
+        return SessionReports.claim(id);
+    }
+
+    boolean dispatchRejected(UUID id) {
+        return "FAILED".equals(SessionReports.read(id).getProperty("state"));
+    }
+
+    void dispatchFailed(UUID id, Exception failure) {
+        SessionReports.failed(id, failure);
+    }
+
+    void addCoordinatedSession(int port, UUID id, lia.util.net.copy.transport.FDTSessionConfigMsg request) throws Exception {
+        FDTSession session = new FDTReaderSession(port, id, request);
+        fdtSessionMap.put(id, session);
+        inited.set(true);
+        session.startControlThread();
+    }
+
+    void finishRequest(FDTSession request) {
+        fdtSessionMap.remove(request.sessionID(), request);
+        request.closeRequest();
+    }
+
+    public Iterable<FDTSession> sessions() {
+        return fdtSessionMap.values();
+    }
+
     public int sessionsNumber() {
         return fdtSessionMap.size();
     }
@@ -140,7 +176,11 @@ public class FDTSessionManager extends AbstractFDTCloseable implements ControlCh
 
     public boolean finishSession(UUID fdtSessionID, String downMessage, Throwable downCause) {
         final FDTSession fdtSession = fdtSessionMap.remove(fdtSessionID);
-        //fdtSession.setClosed(true);
+        if (fdtSession != null) {
+            DestinationBackups.release(fdtSessionID);
+            if (fdtSession.role == FDTSession.SERVER) AgentTransferPorts.release(fdtSession);
+            SessionReports.finished(fdtSession, downMessage, downCause);
+        }
         logger.log(Level.FINER, " FDTSessionManager removed sessionID " + fdtSessionID + "; removed == "
                 + (fdtSession != null) + " new size: " + fdtSessionMap.size());
         //I know ... it's not very well sync, but should be enough for the client side ... which will have only one FDT Session
@@ -166,7 +206,8 @@ public class FDTSessionManager extends AbstractFDTCloseable implements ControlCh
 
     public void addWorker(final UUID fdtSessionID, final SocketChannel sc) throws Exception {
         final FDTSession fdtSession = fdtSessionMap.get(fdtSessionID);
-        if (fdtSession != null) {
+        if (fdtSession != null && (config.isGSIModeEnabled()
+                || sc.socket().getLocalPort() == fdtSession.getLocalPort())) {
             fdtSession.transportProvider.addWorkerStream(sc, true);
         } else {
             logger.log(Level.WARNING, "\n\n [ FDTSessionManager ] No such session " + fdtSessionID + " for worker: "
@@ -181,7 +222,7 @@ public class FDTSessionManager extends AbstractFDTCloseable implements ControlCh
         }
 
         final FDTSession fdtSession = fdtSessionMap.get(controlChannel.fdtSessionID());
-        if (fdtSession == null) {
+        if (fdtSession == null || fdtSession.controlChannel != controlChannel) {
             throw new FDTProcolException("No FDTSession for ID: " + controlChannel.fdtSessionID());
         }
 
@@ -223,8 +264,9 @@ public class FDTSessionManager extends AbstractFDTCloseable implements ControlCh
 
     public void notifyCtrlSessionDown(ControlChannel controlChannel, Throwable cause) {
         final FDTSession fdtSession = fdtSessionMap.get(controlChannel.fdtSessionID());
-        if (fdtSession != null) {
-            fdtSession.notifyCtrlSessionDown(controlChannel, cause);
+        if (fdtSession != null && fdtSession.controlChannel == controlChannel) {
+            if (fdtSession.isCommandOnly()) finishRequest(fdtSession);
+            else fdtSession.notifyCtrlSessionDown(controlChannel, cause);
         }
     }
 
